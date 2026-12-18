@@ -8,12 +8,12 @@ Geolonia Maps を使った地図アプリ開発を支援する [Claude Code](htt
 
 Geolonia Maps（MapLibre GL JS ベース）を使った地図アプリの開発を支援します。
 
-- **Embed API**: HTML の `data-*` 属性による宣言的な地図埋め込み
+- **Embed API**: HTML の `data-*` 属性による宣言的な地図埋め込み。位置は座標か住所（`data-address`）で決める。データの値による描き分け、ラスタタイルの重ね合わせ、範囲外のマスク
 - **JavaScript API**: `geolonia.Map` / `Marker` / `Popup` / `SimpleStyle` によるプログラマティックな操作
 - **ジオコーディング**: Community Geocoder（住所→座標）、Reverse Geocoder（座標→住所）、住所正規化
 - **マップスタイル**: 組み込みスタイル一覧とカスタマイズ方法
 
-セットアップは CDN 埋め込みに統一しています。
+セットアップは CDN 埋め込みに統一しています。記述は CDN の `embed/v6`（`@geolonia/embed` v6.4.0）の時点です。
 
 ### geolonia-google-maps-migration
 
@@ -101,7 +101,7 @@ claude plugin validate /path/to/skill
 skills/
 ├── maps/
 │   ├── SKILL.md               # メインスキル定義（自動呼び出し条件 + 基本原則）
-│   ├── embed-data-attributes.md # Embed API リファレンス（data-* 属性一覧）
+│   ├── embed-data-attributes.md # Embed API リファレンス（data-* 属性一覧、data-address）
 │   ├── javascript-api.md      # JavaScript API リファレンス
 │   ├── geocoding.md           # ジオコーディング（住所↔座標変換・住所正規化）
 │   ├── styles.md              # マップスタイル一覧とカスタマイズ

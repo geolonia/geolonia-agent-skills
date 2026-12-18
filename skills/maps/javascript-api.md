@@ -115,6 +115,42 @@ map.on('load', () => {
 
 SimpleStyle は GeoJSON の `properties` に設定されたスタイル属性（`marker-color`, `stroke`, `fill` など）を自動で反映する。
 
+## データの値で描き分ける・重ねる
+
+Embed API の `data-choropleth` などの属性に当たる機能は、`new geolonia.Map()` のオプションで渡す。値の扱い（既定の色、数字の文字列を数値と見なさないことなど）は [Embed API リファレンス](embed-data-attributes.md) の同名の属性と同じ:
+
+```javascript
+const map = new geolonia.Map({
+  container: 'map',
+  geojson: './cities.geojson',
+  // ポリゴンを population の値で塗り分ける
+  choropleth: { property: 'population', colors: ['#FFF2CC', '#B3261E'], range: [0, 1000000] },
+});
+
+new geolonia.Map({ container: 'map2', geojson: './shops.geojson', heatmap: 'sales' }); // true ならすべて同じ重み
+new geolonia.Map({
+  container: 'map3',
+  geojson: './shops.geojson',
+  // 値ごとの色はオブジェクトで渡す
+  circle: { size: 'sales', color: 'status', colors: { normal: '#3b82f6', danger: '#ef4444' } },
+});
+new geolonia.Map({ container: 'map4', geojson: './cities.geojson', pitch: 60, extrusion: 'population' });
+new geolonia.Map({ container: 'map5', projection: 'globe', zoom: 2 });
+new geolonia.Map({
+  container: 'map6',
+  rasterTiles: { url: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', opacity: 0.7, maxZoom: 18 },
+});
+new geolonia.Map({ container: 'map7', mask: { geojson: './city.geojson', outline: true } });
+```
+
+`SimpleStyle` にも `choropleth`、`heatmap`、`circle`、`extrusion` を渡せる:
+
+```javascript
+new geolonia.SimpleStyle(geojson, { choropleth: 'population' }).addTo(map).fitBounds();
+```
+
+`new geolonia.Map('#map')` のようにコンテナのセレクタだけを渡すと、コンテナの data 属性のうち、位置・表示、スタイル、マーカー、`data-geojson`、`data-simple-vector`、UI コントロールなどの基本の属性だけを読む。`data-choropleth`、`data-heatmap`、`data-circle-*`、`data-extrusion`、`data-projection`、`data-raster-tiles`、`data-mask`、`data-api-url` は読まないので、上のようにオプションで渡す。住所で位置を決める `data-address` は Embed API のプラグインなので、`new geolonia.Map()` では使えない（`class="geolonia"` の要素に書く）。
+
 ## NavigationControl / その他コントロール
 
 ```javascript
