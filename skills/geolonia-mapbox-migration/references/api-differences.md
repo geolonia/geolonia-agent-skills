@@ -34,7 +34,7 @@ import '@geolonia/maps-core/css';
 import { Marker, Popup, ScaleControl } from 'maplibre-gl';
 import { GeoloniaMap } from '@geolonia/maps-core';
 
-// この前に setWorkerUrl() が必要（下の「worker の設定」を参照）
+// maplibre-gl v6 系では、この前に setWorkerUrl() が必要（下の「worker の設定」を参照。v5 系では不要）
 const map = new GeoloniaMap({
   container: 'map',
   apiKey: import.meta.env.VITE_GEOLONIA_API_KEY, // Geolonia のスタイルを使う場合のみ
@@ -187,7 +187,7 @@ function switchStyle(nextStyle) {
 - API キーは `<script>` の URL の `geolonia-api-key` で渡す。Geolonia のスタイルもタイルも参照しない外部の style.json だけを使う場合は、パラメータごと省ける（上の例の `geolonia/basic-v2` のような Geolonia のスタイルではキーが要る）。省くとブラウザのコンソールに `console.error` で `[Geolonia] Missing API key.` が出るが、表示には影響しない。移行後の動作確認でこのエラーを見ても、地図が壊れているわけではない。
 - CSS は embed に同梱されているので、`<link>` は要らない。
 - `embed/v6` が同梱しているのは MapLibre GL JS v6 系（v6.4.0 では 6.21.0）で、内部で `@geolonia/maps-core` を使っている。このページの「`GeoloniaMap` のオプションと既定値」「戻り値とコールバックの違い」「スタイルとレイヤー」は、クラスを `geolonia.*` から使う点（`GeoloniaMarker` は `geolonia.Marker`）を除いてそのまま当てはまる。npm 版との主な違いは、worker が同梱されていて `setWorkerUrl()` が要らないこと、API キーを URL から読むこと、`class="geolonia"` の要素を自動で地図に変換すること、`window.maplibregl` / `window.mapboxgl` を上書きすること。Content-Security-Policy を設定しているページでは、worker が `blob:` URL から起動するので `worker-src blob:` を許可する。
-- `<script>` には `async` / `defer` / `type="module"` を付けず、上の例のとおり普通に読み込む。`embed/v6` は WebGL 1 しか使えない端末では、MapLibre GL JS v5 系の版（`embed-webgl1.js`）を自動で読み込み直して地図を表示する。`type="module"` を付けるとこの切り替えが動かず、`async` / `defer` を付けると切り替えたときに後の `<script>` が先に動いて `geolonia.Map` がまだ無いことがある。切り替わった端末では MapLibre GL JS v5 系で動くので、v6 系で足された API や変わった挙動に頼るコードは、その端末でだけ動きが変わる。WebGL 1 の端末も対象にするなら、v5 系にもある API で書く。
+- `<script>` には `async` / `defer` / `type="module"` を付けず、上の例のとおり普通に読み込む。`embed/v6` は WebGL 1 しか使えない端末では、MapLibre GL JS v5 系の版（`embed-webgl1.js`）を自動で読み込み直して地図を表示する。`type="module"` を付けるとこの切り替えが動かず、`async` / `defer` を付けると、後に続くインラインの `<script>` が embed より先に動いて `geolonia.Map` がまだ無いことがある（WebGL 1 の端末で切り替えたときは、切り替え先の読み込みも後に回る）。切り替わった端末では MapLibre GL JS v5 系で動くので、v6 系で足された API や変わった挙動に頼るコードは、その端末でだけ動きが変わる。WebGL 1 の端末も対象にするなら、v5 系にもある API で書く。
 - 旧版の `embed/v5`（MapLibre GL JS v5 系を同梱）も配信は続いているが、新しく移すコードでは使わない（WebGL 1 の端末への対応は上のとおり `embed/v6` が自動で行う）。
 - `class="geolonia"` を持つ要素は、embed が自動で地図に変換する。移行先のページで別の用途にこのクラス名を使っていないか確かめる。
 - 詳しい使い方は [`geolonia-map`](../../maps/SKILL.md) スキルの `javascript-api.md` と `embed-data-attributes.md`。
