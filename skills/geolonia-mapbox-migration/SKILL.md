@@ -20,7 +20,7 @@ MapLibre GL JS は Mapbox GL JS v1.13（BSD ライセンス最後の版）から
 - **分岐後に Mapbox だけが足した API**: `setFog`、FreeCamera、Mapbox Standard スタイルとその設定 API（`setConfigProperty` など）、3D モデルレイヤーなど
 - **Geolonia Maps 固有の差分**: `GeoloniaMap` の既定値（コントロール、ジェスチャ操作）、API キー、MapLibre v6 の worker 設定
 
-**このスキルの記述は `@geolonia/maps-core` v0.8.0（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.0.1、MapLibre GL JS v6.16.0 を同梱）の時点のもの。** インストールした版がこれより新しい場合は、インストール済みパッケージの型定義（`node_modules/@geolonia/maps-core/dist/npm/index.d.ts` と `node_modules/maplibre-gl/dist/maplibre-gl.d.ts`）を正とする。
+**このスキルの記述は `@geolonia/maps-core` v0.10.3（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.4.0、MapLibre GL JS v6.21.0 を同梱）の時点のもの。** インストールした版がこれより新しい場合は、インストール済みパッケージの型定義（`node_modules/@geolonia/maps-core/dist/npm/index.d.ts` と `node_modules/maplibre-gl/dist/maplibre-gl.d.ts`）を正とする。
 
 ## 移行先の選び方
 
@@ -49,11 +49,11 @@ MapLibre GL JS は Mapbox GL JS v1.13（BSD ライセンス最後の版）から
    - `setFog`、`FreeCameraOptions`、`setConfigProperty`、`addImport` / `"imports"`、`slot`、`type: 'model'`、`projection`
    - `@mapbox/mapbox-gl-geocoder`、`@mapbox/mapbox-gl-directions`、`@mapbox/mapbox-gl-draw` などのプラグイン
    - `mapboxgl-` で始まる CSS クラス名
-2. **インストール**: `npm uninstall mapbox-gl` の後、`npm install @geolonia/maps-core maplibre-gl`。`maplibre-gl` は peer dependency で v6 系が必要。どちらも **ESM 専用**（`require()` では読めない）。
+2. **インストール**: `npm uninstall mapbox-gl` の後、`npm install @geolonia/maps-core maplibre-gl`。`maplibre-gl` は peer dependency で、v6 系を使う（WebGL 1 しか使えない端末も対象にするなら v5 系（`maplibre-gl@5`）を選べる。どちらにするかはインストール時に決まり、実行時には切り替わらない。v5 では手順 4 の worker の設定は要らない）。どちらも **ESM 専用**（`require()` では読めない）。
 3. **import と CSS の置き換え**: `import mapboxgl from 'mapbox-gl'` を消し、`import { GeoloniaMap } from '@geolonia/maps-core'` と、`Popup` などのクラスは `import { Popup, NavigationControl } from 'maplibre-gl'` で読み込む。`maplibre-gl` v6 には default export が無い。CSS は `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` の 2 つを読み込む。
 4. **worker の設定**: `maplibre-gl` v6 は worker を実際の URL から読み込むので、多くのバンドラでは最初の地図を作る前に `setWorkerUrl()` が必要。これを忘れると、エラーも出ずに地図がいつまでも表示されない。バンドラごとの書き方は [`references/api-differences.md`](references/api-differences.md)。
 5. **地図の初期化**: `new mapboxgl.Map({...})` を `new GeoloniaMap({...})` に置き換え、`mapboxgl.accessToken = ...` の行を消す。Geolonia のスタイル（`'geolonia/basic-v2'` など）を使う場合は `apiKey` を渡す。Geolonia のスタイルもタイルも参照しない外部の style.json だけを使う場合は API キーは要らない（外部の style.json でも Geolonia のタイルを参照していればキーが要る）。また、`style` を省略すると既定の Geolonia のスタイルになり、API キーが無いと例外になる。キーを使わない場合は外部の style.json の URL を必ず指定する。API キーは [app.geolonia.com](https://app.geolonia.com/) のコンソールで発行する。
-6. **既定値の違いを確認する**: `GeoloniaMap` は既定でズームのコントロール、Geolonia のロゴ、ローディング表示、スクロールするページでのジェスチャ操作（地図を動かすのに 2 本指や修飾キーを求める）が有効。ロゴ以外は `false` を渡せば消せる。Geolonia のロゴは v0.8.0 では `geoloniaControl: false` でも消えず、表示位置だけ変えられる（[`references/api-differences.md`](references/api-differences.md)）。
+6. **既定値の違いを確認する**: `GeoloniaMap` は既定でズームのコントロール、Geolonia のロゴ、ローディング表示、スクロールするページでのジェスチャ操作（地図を動かすのに 2 本指や修飾キーを求める）が有効。ロゴ以外は `false` を渡せば消せる。Geolonia のロゴは v0.10.3 でも `geoloniaControl: false` では消えず、表示位置だけ変えられる（[`references/api-differences.md`](references/api-differences.md)）。
 7. **スタイルの置き換え**: `mapbox://styles/...` は使えない（残すと例外は出ずに地図が表示されないだけになる）。`style` は文字列しか受け付けないので、スタイルをオブジェクトで渡していた場合は、URL にするか、有効なスタイルの URL で地図を作ってから `map.setStyle()` で渡す。`setStyle()` でスタイルが作り直されると、それまでに `addSource` / `addLayer` / `addImage` で足したものが消える（差分だけが当たった場合は残ることもある）ので、[`references/api-differences.md`](references/api-differences.md) の「スタイルを差し替えるとき」の手順（`setStyle()` の前に `style.load` を登録し、`diff: false` を渡し、有無を確かめてから足し直す）で復元する。Geolonia のスタイル（`geolonia/basic-v2` など）か、自前または外部の style.json に置き換える。Mapbox のベクトルタイル（Mapbox Streets）と Geolonia のタイル（OpenMapTiles 互換）はスキーマが違うので、ベースマップの `source-layer`（`road` や `poi_label` など）を参照している自前のレイヤーやフィルタは書き直す。自前の GeoJSON やタイルから作ったレイヤーはそのまま動く。ただし `icon-image` が移行前のスタイルのスプライトにある画像を指していたら、移行先のスプライトに同じ名前の画像があるかを確かめ、無ければ `map.addImage()` で足す。
 8. **クラスと名前空間の置き換え**: 残りの `mapboxgl.X` を `maplibre-gl` からの import に置き換える。マーカーは `maplibre-gl` の `Marker` のままでもよく、Geolonia の既定の見た目にしたい場合は `GeoloniaMarker` を使う。CSS で `.mapboxgl-ctrl` などを指定していたら `.maplibregl-ctrl` に直す。
 9. **戻り値とコールバックの違いを直す**: 名前は同じでも、MapLibre では書き方が変わったものがある（[`references/api-differences.md`](references/api-differences.md)）。

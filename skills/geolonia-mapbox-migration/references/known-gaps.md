@@ -1,6 +1,6 @@
 # Mapbox 固有の機能と、その代わりに使うもの
 
-記述は `@geolonia/maps-core` v0.8.0（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.0.1、MapLibre GL JS v6.16.0）の時点。ここに「無い」と書いた API でも、新しい版で入っていることがある。代替を書く前に、インストール済みの `maplibre-gl` の型定義をその名前で検索する。
+記述は `@geolonia/maps-core` v0.10.3（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.4.0、MapLibre GL JS v6.21.0）の時点。ここに「無い」と書いた API でも、新しい版で入っていることがある。代替を書く前に、インストール済みの `maplibre-gl` の型定義をその名前で検索する。
 
 Mapbox の名前で見つからない API を「MapLibre の版が古いせい」と考えて版を上げても、ほとんどの場合は解決しない。分岐後に別々に作られた機能は、MapLibre では別の名前になっている。
 
@@ -11,7 +11,7 @@ Mapbox の名前で見つからない API を「MapLibre の版が古いせい�
 | `map.setFog({...})`、スタイルの `fog` | `map.setSky({...})`、スタイルの `sky` | 1 対 1 には対応しない。プロパティ名が違い（`sky-color`、`horizon-color`、`fog-color` など）、`fog-color` などは 3D 地形（`setTerrain`）を有効にしたときだけ効く。値を移し替えたうえで見た目を確かめる |
 | `map.setFreeCameraOptions()` | `map.calculateCameraOptionsFromCameraLngLatAltRotation(...)` の結果を `jumpTo` / `easeTo` / `flyTo` に渡す | カメラの位置（経緯度と高さ）と回転から、カメラのオプションを計算する |
 | `map.getFreeCameraOptions()` | 相当するものは無い | カメラ自体の位置を返す API は無い。現在のカメラを読んで書き換えるコードは、`getCenter()` / `getZoom()` / `getPitch()` / `getBearing()` で扱うように書き直す |
-| `projection: 'globe'`、`map.setProjection('globe')` | `map.setProjection({ type: 'globe' })`、スタイルの `projection` | 文字列ではなくオブジェクトで渡す |
+| `projection: 'globe'`、`map.setProjection('globe')` | `GeoloniaMap`（CDN 版は `geolonia.Map`）のコンストラクタの `projection: 'globe'`、`map.setProjection({ type: 'globe' })`、スタイルの `projection` | コンストラクタでは文字列の `'globe'` / `'mercator'` をそのまま渡せる。`setProjection()` には文字列ではなくオブジェクトで渡す |
 | `map.setTerrain({ source: 'mapbox-dem' })` | `map.setTerrain({ source, exaggeration })` | 書き方は同じ。ただし `mapbox://` の DEM は使えないので、`raster-dem` のソースを別に用意する |
 | CSS クラス `mapboxgl-*` | CSS クラス `maplibregl-*` | 接頭辞を置き換える |
 
