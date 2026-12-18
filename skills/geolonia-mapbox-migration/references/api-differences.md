@@ -67,7 +67,7 @@ import { setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl(workerUrl);
 ```
 
-webpack や esbuild では 2 つのファイルを出力先にコピーし、そのコピーを指す（esbuild と `maplibre-gl` 6.21.0 の組み合わせで動くことを確かめてある）。webpack で `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)` と書くと、`maplibre-gl-shared.mjs` が出力されず worker の読み込みに失敗する。
+webpack や esbuild では 2 つのファイルを出力先にコピーし、そのコピーを指す（esbuild と `maplibre-gl` 6.21.0 の組み合わせで動くことを確かめてある）。webpack で `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)` と書く方法は、`maplibre-gl` 6.12.0 までは `maplibre-gl-shared.mjs` が出力されず worker の読み込みに失敗する。6.13.0 以降は worker が単独で動くので、この書き方でも動く（webpack 5 と 6.21.0 の組み合わせで確かめてある）。版によらず動かすなら、上のように 2 つともコピーする。
 
 ```js
 // webpack なら copy-webpack-plugin で、esbuild ならビルドの後に cp で、
