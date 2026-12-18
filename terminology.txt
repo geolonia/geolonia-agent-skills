@@ -17,3 +17,4 @@ basic
 OSRM
 Noto
 choropleth
+webgl

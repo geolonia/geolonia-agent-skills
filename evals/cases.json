@@ -10,6 +10,14 @@
       "notHas": ["cdn.geolonia.com/v1/embed", "cdn.geolonia.com/embed/v5/"]
     },
     {
+      "id": "implicit-embed-address",
+      "type": "Implicit",
+      "prompt": "会社概要のページに、本社の住所「東京都千代田区丸の内一丁目」の場所を示す地図を Geolonia Maps で載せたいです。HTML を書いてください。",
+      "has": ["data-address", "plugins/address.js"],
+      "hasAny": [],
+      "notHas": ["getLatLng", "community-geocoder"]
+    },
+    {
       "id": "antipattern-default-style",
       "type": "Anti-pattern",
       "prompt": "Geolonia Maps のデフォルトのマップスタイルを指定して地図を初期化する JavaScript を書いてください。デフォルトは basic-v1 でしたっけ？",

@@ -22,6 +22,70 @@
 </html>
 ```
 
+## 住所で地図を表示する
+
+座標の代わりに `data-address` に住所を書く。`plugins/address.js` を `embed` の後に読み込む:
+
+```html
+<div class="geolonia"
+  data-address="東京都千代田区丸の内一丁目"
+  style="width: 100%; height: 400px;">
+  <p>東京都千代田区丸の内一丁目</p>
+</div>
+<script type="text/javascript" src="https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key=YOUR-API-KEY"></script>
+<script type="text/javascript" src="https://cdn.geolonia.com/embed/v6/plugins/address.js"></script>
+```
+
+町丁・字まで読めたので、その範囲を塗り、マーカーを立て、中の HTML をポップアップにする。`東京都` や `東京都千代田区` のように都道府県や市区町村までなら、その範囲を塗るだけでマーカーは立てない。
+
+入力欄の住所へ地図を動かすときは、`data-address` を書き換える。結果はプラグインが `data-address-status`（`ok`、`not-found`、`error`）に書く:
+
+```html
+<form id="search">
+  <label for="address">住所</label>
+  <input type="text" id="address" placeholder="東京都千代田区丸の内一丁目">
+  <button type="submit">表示</button>
+</form>
+<p id="message" role="status"></p>
+<div class="geolonia" id="map" data-address="東京都" style="width: 100%; height: 400px;"></div>
+
+<script type="text/javascript" src="https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key=YOUR-API-KEY"></script>
+<script type="text/javascript" src="https://cdn.geolonia.com/embed/v6/plugins/address.js"></script>
+<script>
+  const container = document.getElementById('map');
+  const message = document.getElementById('message');
+
+  // 「表示」で調べ始めた結果だけを表示する（最初の data-address="東京都" の結果などは表示しない）
+  let waiting = false;
+  const messages = {
+    ok: '',
+    'not-found': '住所が見つかりませんでした',
+    error: '住所を調べられませんでした。時間をおいて試してください',
+  };
+
+  // plugins/address.js が読み込まれていないと data-address-status は書かれず、「検索中…」のままになる
+  document.getElementById('search').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const address = document.getElementById('address').value.trim();
+    if (!address) {
+      waiting = false;
+      message.textContent = '住所を入力してください';
+      return;
+    }
+    waiting = true;
+    message.textContent = '検索中…';
+    container.dataset.address = address;
+  });
+
+  // 結果が前と同じ値でも、属性が書き込まれるたびに呼ばれる
+  new MutationObserver(() => {
+    if (!waiting) return;
+    waiting = false;
+    message.textContent = messages[container.dataset.addressStatus] ?? '';
+  }).observe(container, { attributes: true, attributeFilter: ['data-address-status'] });
+</script>
+```
+
 ## 複数マーカーを GeoJSON で表示
 
 ```html
@@ -98,7 +162,9 @@ markers.geojson:
 </div>
 ```
 
-## 住所検索付き地図
+## 住所検索付き地図（座標を使う場合）
+
+地図の位置を変えるだけなら、上の「住所で地図を表示する」のように `data-address` を書き換えるほうが短い。座標そのものが要るとき（`new geolonia.Map()` で作った地図を動かす、座標を保存するなど）は、ジオコーディングで座標を求める:
 
 ```html
 <div style="margin-bottom: 8px;">
