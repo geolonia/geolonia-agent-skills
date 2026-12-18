@@ -7,8 +7,8 @@
 ## 要点
 
 - MapLibre GL JS は Mapbox GL JS v1.13 から分岐した。v1 時代からある API（`Map`、`Marker`、`Popup`、`addSource`、`addLayer`、イベント、式）は名前空間の置き換えだけで動く。
-- npm の `mapbox-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core maplibre-gl`）。`GeoloniaMap` は `maplibregl.Map` を継承している。ESM 専用。
-- script タグの Mapbox GL JS は CDN の `embed/v6` に移す（`geolonia.Map`）。こちらも MapLibre GL JS v6 系で、worker は同梱されているので設定は要らない（CSP では `worker-src blob:` を許可する）。`<script>` には `async` / `defer` / `type="module"` を付けない（WebGL 1 しか使えない端末で自動で切り替わる仕組みが正しく動かなくなる）。
+- npm の `mapbox-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core maplibre-gl`）。`GeoloniaMap` は `maplibregl.Map` を継承している。ESM 専用。`maplibre-gl` は v6 系を使う。WebGL 1 しか使えない端末も対象にするなら v5 系（`maplibre-gl@5`）も選べ、v5 では worker の設定は要らない。
+- script タグの Mapbox GL JS は CDN の `embed/v6` に移す（`geolonia.Map`）。こちらも MapLibre GL JS v6 系（WebGL 1 しか使えない端末では v5 系の版に自動で切り替わる）で、worker は同梱されているので設定は要らない（CSP では `worker-src blob:` を許可する）。`<script>` には `async` / `defer` / `type="module"` を付けない（WebGL 1 しか使えない端末で自動で切り替わる仕組みが正しく動かなくなる）。
 - `mapboxgl.accessToken` は消す。npm 版では Geolonia のスタイルかタイルを使うときだけ `apiKey` を渡す（外部の style.json でも Geolonia のタイルを参照していれば要る）。CDN では URL の `geolonia-api-key` で渡す（Geolonia のスタイルもタイルも参照しない外部の style.json だけなら省ける。省くとコンソールに `console.error` で `[Geolonia] Missing API key.` が出るが、表示には影響しない）。
 
 ## 対応表（詳細は references/）
@@ -33,7 +33,7 @@
 
 ## Do not（やってはいけない）
 
-- `setWorkerUrl()` を書かずに npm 版を使わない。バンドラによっては、エラーも出ないまま地図が表示されなくなる。Vite は `?worker&url`、webpack や esbuild は `maplibre-gl-worker.mjs` と `maplibre-gl-shared.mjs` の 2 つをコピーする。
+- `maplibre-gl` v6 系の npm 版を `setWorkerUrl()` を書かずに使わない。バンドラによっては、エラーも出ないまま地図が表示されなくなる。Vite は `?worker&url`、webpack や esbuild は `maplibre-gl-worker.mjs` と `maplibre-gl-shared.mjs` の 2 つをコピーする。
 - `GeoloniaMap` の既定値を Mapbox と同じだと思い込まない。ズームのコントロール、Geolonia のロゴ、ローディング表示、ジェスチャ操作（スクロールするページで 2 本指や修飾キーを求める）が既定で有効。
 - `GeoloniaMap` の `style` にオブジェクトを渡さない（例外になる）。URL にするか、有効なスタイルの URL で作ってから `map.setStyle(obj)` で渡す。`setStyle()` で差し替えるときは、`setStyle()` の前に `map.once('style.load', restore)` を登録し、`{ diff: false }` を渡し、`getSource` / `getLayer` / `hasImage` で有無を確かめてから足し直す。
 - API キーを渡さないのに `style` を省略しない（既定の Geolonia のスタイルになり、例外になる）。
