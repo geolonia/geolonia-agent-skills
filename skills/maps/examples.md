@@ -41,9 +41,11 @@
 入力欄の住所へ地図を動かすときは、`data-address` を書き換える。結果はプラグインが `data-address-status`（`ok`、`not-found`、`error`）に書く:
 
 ```html
-<label for="address">住所</label>
-<input type="text" id="address" placeholder="東京都千代田区丸の内一丁目">
-<button id="search">表示</button>
+<form id="search">
+  <label for="address">住所</label>
+  <input type="text" id="address" placeholder="東京都千代田区丸の内一丁目">
+  <button type="submit">表示</button>
+</form>
 <p id="message" role="status"></p>
 <div class="geolonia" id="map" data-address="東京都" style="width: 100%; height: 400px;"></div>
 
@@ -61,7 +63,9 @@
     error: '住所を調べられませんでした。時間をおいて試してください',
   };
 
-  document.getElementById('search').addEventListener('click', () => {
+  // plugins/address.js が読み込まれていないと data-address-status は書かれず、「検索中…」のままになる
+  document.getElementById('search').addEventListener('submit', (event) => {
+    event.preventDefault();
     const address = document.getElementById('address').value.trim();
     if (!address) {
       waiting = false;
@@ -181,7 +185,9 @@ markers.geojson:
 
   let currentMarker = null;
 
-  document.getElementById('search').addEventListener('click', () => {
+  // plugins/address.js が読み込まれていないと data-address-status は書かれず、「検索中…」のままになる
+  document.getElementById('search').addEventListener('submit', (event) => {
+    event.preventDefault();
     const address = document.getElementById('address').value;
     if (!address) return;
 

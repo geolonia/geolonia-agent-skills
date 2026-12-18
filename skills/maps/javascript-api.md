@@ -117,7 +117,7 @@ SimpleStyle は GeoJSON の `properties` に設定されたスタイル属性（
 
 ## データの値で描き分ける・重ねる
 
-Embed API の `data-choropleth` などの属性に当たる機能は、`new geolonia.Map()` のオプションで渡す。値の扱い（既定の色、数字の文字列を数値と見なさないことなど）は [Embed API リファレンス](embed-data-attributes.md) の同名の属性と同じ:
+Embed API の `data-choropleth` などの属性に当たる機能は、`new geolonia.Map()` のオプションで渡す。下の例はそれぞれ別の地図で、コンテナ（`#map`、`#map2` など）がページにある前提。値の扱い（既定の色、数字の文字列を数値と見なさないことなど）は [Embed API リファレンス](embed-data-attributes.md) の同名の属性と同じ:
 
 ```javascript
 const map = new geolonia.Map({
@@ -152,7 +152,7 @@ map.on('load', async () => {
 });
 ```
 
-`new geolonia.Map('#map')` のようにコンテナのセレクタだけを渡すと、コンテナの data 属性のうち、位置・表示、スタイル、マーカー、`data-geojson`、`data-simple-vector`、UI コントロールなどの基本の属性だけを読む。`data-choropleth`、`data-heatmap`、`data-circle-*`、`data-extrusion`、`data-projection`、`data-raster-tiles`、`data-mask`、`data-api-url` は読まないので、上のようにオプションで渡す。`data-geojson` は読むが、セレクタが指す要素の中身が JSON として読めないと、警告して無視せずに例外になり、地図が作られない（警告して無視するのは `class="geolonia"` の要素だけ）。住所で位置を決める `data-address` は Embed API のプラグインなので、`new geolonia.Map()` では使えない（`class="geolonia"` の要素に書く）。
+`new geolonia.Map('#map')` のようにコンテナのセレクタだけを渡すと、コンテナの data 属性のうち、位置・表示、スタイル、マーカー、`data-geojson`、`data-simple-vector`、UI コントロールなどの基本の属性だけを読む。`data-choropleth`、`data-heatmap`、`data-circle-*`、`data-extrusion`、`data-projection`、`data-raster-tiles`、`data-mask`、`data-api-url` は読まないので、上のようにオプションで渡す。`data-geojson` は読むが、セレクタが指す要素に中身があって JSON として読めないと、警告して無視せずに例外になり、地図が作られない（警告して無視するのは `class="geolonia"` の要素だけ）。住所で位置を決める `data-address` は Embed API のプラグインなので、`new geolonia.Map()` では使えない（`class="geolonia"` の要素に書く）。
 
 ## NavigationControl / その他コントロール
 
