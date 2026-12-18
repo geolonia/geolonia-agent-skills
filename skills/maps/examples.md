@@ -185,9 +185,7 @@ markers.geojson:
 
   let currentMarker = null;
 
-  // plugins/address.js が読み込まれていないと data-address-status は書かれず、「検索中…」のままになる
-  document.getElementById('search').addEventListener('submit', (event) => {
-    event.preventDefault();
+  document.getElementById('search').addEventListener('click', () => {
     const address = document.getElementById('address').value;
     if (!address) return;
 

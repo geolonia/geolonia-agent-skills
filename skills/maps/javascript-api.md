@@ -146,9 +146,11 @@ new geolonia.Map({ container: 'map7', mask: { geojson: './city.geojson', outline
 `SimpleStyle` にも `choropleth`、`heatmap`、`circle`、`extrusion` を渡せる:
 
 ```javascript
-map.on('load', async () => {
+// geojson オプションを付けずに作った地図に足す（geojson オプションの地図には、同じ ID の SimpleStyle が既にある）
+const plainMap = new geolonia.Map({ container: 'map8' });
+plainMap.on('load', async () => {
   const geojson = await fetch('./cities.geojson').then((res) => res.json());
-  new geolonia.SimpleStyle(geojson, { choropleth: 'population' }).addTo(map).fitBounds();
+  new geolonia.SimpleStyle(geojson, { choropleth: 'population' }).addTo(plainMap).fitBounds();
 });
 ```
 
