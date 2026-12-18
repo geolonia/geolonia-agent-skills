@@ -1,6 +1,6 @@
 # Mapbox GL JS と Geolonia Maps の API の違い
 
-記述は `@geolonia/maps-core` v0.8.0（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.0.1、MapLibre GL JS v6.16.0 を同梱）の時点。インストールした版がこれより新しい場合は、`node_modules/@geolonia/maps-core/dist/npm/index.d.ts` と `node_modules/maplibre-gl/dist/maplibre-gl.d.ts` を正とする。
+記述は `@geolonia/maps-core` v0.10.3（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.4.0、MapLibre GL JS v6.21.0 を同梱）の時点。インストールした版がこれより新しい場合は、`node_modules/@geolonia/maps-core/dist/npm/index.d.ts` と `node_modules/maplibre-gl/dist/maplibre-gl.d.ts` を正とする。
 
 「Mapbox にあって Geolonia Maps に無いもの」は [`known-gaps.md`](known-gaps.md) を参照。
 
@@ -34,7 +34,7 @@ import '@geolonia/maps-core/css';
 import { Marker, Popup, ScaleControl } from 'maplibre-gl';
 import { GeoloniaMap } from '@geolonia/maps-core';
 
-// この前に setWorkerUrl() が必要（下の「worker の設定」を参照）
+// maplibre-gl v6 系では、この前に setWorkerUrl() が必要（下の「worker の設定」を参照。v5 系では不要）
 const map = new GeoloniaMap({
   container: 'map',
   apiKey: import.meta.env.VITE_GEOLONIA_API_KEY, // Geolonia のスタイルを使う場合のみ
@@ -47,6 +47,7 @@ map.addControl(new ScaleControl());
 ```
 
 - `maplibre-gl` v6 と `@geolonia/maps-core` は **ESM 専用**。`require()` では読めない。
+- `@geolonia/maps-core` は `maplibre-gl` の v6 系と v5 系（5.24.1 以降）のどちらでも動く。v6 系は WebGL 2 が要るので、WebGL 1 しか使えない端末も対象にするなら `npm install @geolonia/maps-core maplibre-gl@5` とする。どちらにするかはインストール時に決まり、実行時には切り替わらない。v5 系では下の「worker の設定」は要らない（worker は Blob URL から動くので、CSP では `worker-src blob:` を許可する）。
 - `maplibre-gl` v6 には default export が無い。`import maplibregl from 'maplibre-gl'` ではなく、名前付きで import するか `import * as maplibregl from 'maplibre-gl'` とする。
 - CSS は `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` の 2 つが要る。
 - `mapboxgl.accessToken` に相当するものは無い。Geolonia のスタイルかタイルを使う場合だけ `apiKey` を渡す。Geolonia のスタイルもタイルも参照しない外部の style.json だけを使う場合は、API キーは要らない。
@@ -55,7 +56,7 @@ map.addControl(new ScaleControl());
 
 `maplibre-gl` v6 は worker を `import.meta.url` を基準にした実際の URL から読み込む。多くのバンドラはこのファイルを出力に含めないので、最初の地図を作る前に `setWorkerUrl()` を一度呼ぶ。忘れると、例外もコンソールのエラーも無いまま地図が表示されない。
 
-worker は `maplibre-gl-worker.mjs` と `maplibre-gl-shared.mjs` の 2 つのファイルでできている。`maplibre-gl` の版によっては、`maplibre-gl-worker.mjs` が同じディレクトリの `maplibre-gl-shared.mjs` を import する（6.17.0 では `maplibre-gl-worker.mjs` だけで動き、`maplibre-gl-shared.mjs` は空）。ファイルをそのままコピーする方式では、版によらず動くように 2 つとも出力に置く。
+worker は `maplibre-gl-worker.mjs` と `maplibre-gl-shared.mjs` の 2 つのファイルでできている。`maplibre-gl` の版によっては、`maplibre-gl-worker.mjs` が同じディレクトリの `maplibre-gl-shared.mjs` を import する（6.12.0 までは import する。6.13.0 以降は `maplibre-gl-worker.mjs` だけで動き、6.21.0 でも `maplibre-gl-shared.mjs` は空）。ファイルをそのままコピーする方式では、版によらず動くように 2 つとも出力に置く。
 
 Vite は worker 用の処理で 1 つのファイルにまとめてくれる（`?worker&url` が必要。`?url` だけでは足りない）。
 
@@ -66,7 +67,7 @@ import { setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl(workerUrl);
 ```
 
-webpack や esbuild では 2 つのファイルを出力先にコピーし、そのコピーを指す（esbuild と `maplibre-gl` 6.17.0 の組み合わせで動くことを確かめてある）。webpack で `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)` と書くと、`maplibre-gl-shared.mjs` が出力されず worker の読み込みに失敗する。
+webpack や esbuild では 2 つのファイルを出力先にコピーし、そのコピーを指す（esbuild と `maplibre-gl` 6.21.0 の組み合わせで動くことを確かめてある）。webpack で `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)` と書く方法は、`maplibre-gl` 6.12.0 までは `maplibre-gl-shared.mjs` が出力されず worker の読み込みに失敗する。6.13.0 以降は worker が単独で動くので、この書き方でも動く（webpack 5 と 6.21.0 の組み合わせで確かめてある）。版によらず動かすなら、上のように 2 つともコピーする。
 
 ```js
 // webpack なら copy-webpack-plugin で、esbuild ならビルドの後に cp で、
@@ -89,7 +90,7 @@ Content-Security-Policy を設定しているページで、CDN から ES モジ
 | `apiKey` | なし | Geolonia のスタイルとタイルを使うときに必要。`accessToken` の代わり |
 | `style` | `'geolonia/basic-v2'` | 省略すると Geolonia のスタイルになるので、API キーが無いと例外になる。**文字列だけ**を受け付ける。Geolonia のスタイル名、style.json の URL、相対パスのいずれか。`mapbox://` は使えない |
 | `navigationControl` | `true` | ズームと回転のコントロールが既定で出る。消すなら `false` |
-| `geoloniaControl` | `true` | Geolonia のロゴが出る。v0.8.0 では `false` を渡しても消えず、表示位置だけ変えられる |
+| `geoloniaControl` | `true` | Geolonia のロゴが出る。v0.10.3 でも `false` を渡しても消えず、表示位置だけ変えられる |
 | `gestureHandling` | `true` | スクロールできるページでは、地図を動かすのに 2 本指や修飾キーが要る。Mapbox と同じ操作にするなら `false` |
 | `loader` | `true` | 読み込み中にアニメーションを表示する |
 | `lang` | `'auto'` | ラベルの言語。`'ja'` / `'en'` / `'auto'`（ブラウザの言語に従う） |
@@ -185,8 +186,9 @@ function switchStyle(nextStyle) {
 
 - API キーは `<script>` の URL の `geolonia-api-key` で渡す。Geolonia のスタイルもタイルも参照しない外部の style.json だけを使う場合は、パラメータごと省ける（上の例の `geolonia/basic-v2` のような Geolonia のスタイルではキーが要る）。省くとブラウザのコンソールに `console.error` で `[Geolonia] Missing API key.` が出るが、表示には影響しない。移行後の動作確認でこのエラーを見ても、地図が壊れているわけではない。
 - CSS は embed に同梱されているので、`<link>` は要らない。
-- `embed/v6` が同梱しているのは MapLibre GL JS v6 系（v6.0.1 では 6.16.0）で、内部で `@geolonia/maps-core` を使っている。このページの「`GeoloniaMap` のオプションと既定値」「戻り値とコールバックの違い」「スタイルとレイヤー」は、クラスを `geolonia.*` から使う点（`GeoloniaMarker` は `geolonia.Marker`）を除いてそのまま当てはまる。npm 版との主な違いは、worker が同梱されていて `setWorkerUrl()` が要らないこと、API キーを URL から読むこと、`class="geolonia"` の要素を自動で地図に変換すること、`window.maplibregl` / `window.mapboxgl` を上書きすること。Content-Security-Policy を設定しているページでは、worker が `blob:` URL から起動するので `worker-src blob:` を許可する。
-- 旧版の `embed/v5`（MapLibre GL JS v5 系を同梱）も配信は続いているが、新しく移すコードでは使わない。
+- `embed/v6` が同梱しているのは MapLibre GL JS v6 系（v6.4.0 では 6.21.0）で、内部で `@geolonia/maps-core` を使っている。このページの「`GeoloniaMap` のオプションと既定値」「戻り値とコールバックの違い」「スタイルとレイヤー」は、クラスを `geolonia.*` から使う点（`GeoloniaMarker` は `geolonia.Marker`）を除いてそのまま当てはまる。npm 版との主な違いは、worker が同梱されていて `setWorkerUrl()` が要らないこと、API キーを URL から読むこと、`class="geolonia"` の要素を自動で地図に変換すること、`window.maplibregl` / `window.mapboxgl` を上書きすること。Content-Security-Policy を設定しているページでは、worker が `blob:` URL から起動するので `worker-src blob:` を許可する。
+- `<script>` には `async` / `defer` / `type="module"` を付けず、上の例のとおり普通に読み込む。`embed/v6` は WebGL 1 しか使えない端末では、MapLibre GL JS v5 系の版（`embed-webgl1.js`）を自動で読み込み直して地図を表示する。`type="module"` を付けるとこの切り替えが動かず、`async` / `defer` を付けると、後に続くインラインの `<script>` が embed より先に動いて `geolonia.Map` がまだ無いことがある（WebGL 1 の端末で切り替えたときは、切り替え先の読み込みも後に回る）。切り替わった端末では MapLibre GL JS v5 系で動くので、v6 系で足された API や変わった挙動に頼るコードは、その端末でだけ動きが変わる。WebGL 1 の端末も対象にするなら、v5 系にもある API で書く。
+- 旧版の `embed/v5`（MapLibre GL JS v5 系を同梱）も配信は続いているが、新しく移すコードでは使わない（WebGL 1 の端末への対応は上のとおり `embed/v6` が自動で行う）。
 - `class="geolonia"` を持つ要素は、embed が自動で地図に変換する。移行先のページで別の用途にこのクラス名を使っていないか確かめる。
 - 詳しい使い方は [`geolonia-map`](../../maps/SKILL.md) スキルの `javascript-api.md` と `embed-data-attributes.md`。
 
