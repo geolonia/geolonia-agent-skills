@@ -14,7 +14,7 @@
 ## 使い分け
 
 - HTML の data 属性だけで表示できる → Embed API を使う
-- 住所や地名の場所を地図で見せる → `data-address`。座標そのものが要る（保存する、計算に使う）ときだけジオコーディング（`geocoding.md`）を使う
+- 住所（都道府県、市区町村、町丁・字、番地）の場所を地図で見せる → `data-address`。施設名や駅名は読めないので、住所に直すか座標を使う。座標そのものが要る（保存する、計算に使う）ときだけジオコーディング（`geocoding.md`）を使う
 - 動的な操作が必要 → JavaScript API（`geolonia.Map`）を使う
 - Geolonia のスタイルもタイルも参照しない外部の style.json を指定する → API キーは不要。CDN の URL の `geolonia-api-key` も省ける（省くとブラウザのコンソールに `console.error` で `[Geolonia] Missing API key.` が出るが、表示には影響しない）
 

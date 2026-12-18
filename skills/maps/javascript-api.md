@@ -36,7 +36,7 @@ map.on('zoomend', () => { console.log(map.getZoom()); });
 
 ### 地図を表示できない環境
 
-WebGL が使えないなどで地図の描画を初期化できないと、地図のコンテナに原因と利用者が試せる手順を示す案内が自動で表示される（`geolonia.supported()` のような判定用の関数は無い）。`new geolonia.Map()` で作る地図では、文言を `errorMessage` オプションで変えられ（`class="geolonia"` の地図には対応する `data-*` 属性が無い）、`false`（または `'off'`）にすると何も表示しない。案内を表示したうえでコンストラクタは例外を投げるので、地図の後に続く処理を止めたくない場合は `try` / `catch` で囲む。
+WebGL がまったく使えないなどで地図の描画を初期化できないと（WebGL2 が無く WebGL1 だけある環境では、CDN の `embed` が自動で `embed-webgl1.js` に切り替えて地図を表示する）、地図のコンテナに原因と利用者が試せる手順を示す案内が自動で表示される（`geolonia.supported()` のような判定用の関数は無い）。`new geolonia.Map()` で作る地図では、文言を `errorMessage` オプションで変えられ（`class="geolonia"` の地図には対応する `data-*` 属性が無い）、`false`（または `'off'`）にすると何も表示しない。案内を表示したうえでコンストラクタは例外を投げるので、地図の後に続く処理を止めたくない場合は `try` / `catch` で囲む。
 
 ```javascript
 let map;
@@ -146,10 +146,13 @@ new geolonia.Map({ container: 'map7', mask: { geojson: './city.geojson', outline
 `SimpleStyle` にも `choropleth`、`heatmap`、`circle`、`extrusion` を渡せる:
 
 ```javascript
-new geolonia.SimpleStyle(geojson, { choropleth: 'population' }).addTo(map).fitBounds();
+map.on('load', async () => {
+  const geojson = await fetch('./cities.geojson').then((res) => res.json());
+  new geolonia.SimpleStyle(geojson, { choropleth: 'population' }).addTo(map).fitBounds();
+});
 ```
 
-`new geolonia.Map('#map')` のようにコンテナのセレクタだけを渡すと、コンテナの data 属性のうち、位置・表示、スタイル、マーカー、`data-geojson`、`data-simple-vector`、UI コントロールなどの基本の属性だけを読む。`data-choropleth`、`data-heatmap`、`data-circle-*`、`data-extrusion`、`data-projection`、`data-raster-tiles`、`data-mask`、`data-api-url` は読まないので、上のようにオプションで渡す。住所で位置を決める `data-address` は Embed API のプラグインなので、`new geolonia.Map()` では使えない（`class="geolonia"` の要素に書く）。
+`new geolonia.Map('#map')` のようにコンテナのセレクタだけを渡すと、コンテナの data 属性のうち、位置・表示、スタイル、マーカー、`data-geojson`、`data-simple-vector`、UI コントロールなどの基本の属性だけを読む。`data-choropleth`、`data-heatmap`、`data-circle-*`、`data-extrusion`、`data-projection`、`data-raster-tiles`、`data-mask`、`data-api-url` は読まないので、上のようにオプションで渡す。`data-geojson` は読むが、セレクタが指す要素の中身が JSON として読めないと、警告して無視せずに例外になり、地図が作られない（警告して無視するのは `class="geolonia"` の要素だけ）。住所で位置を決める `data-address` は Embed API のプラグインなので、`new geolonia.Map()` では使えない（`class="geolonia"` の要素に書く）。
 
 ## NavigationControl / その他コントロール
 
@@ -207,7 +210,7 @@ const myPlugin = (map, target, atts) => {
 window.geolonia.registerPlugin(myPlugin);
 ```
 
-プラグインスクリプトは Embed API のスクリプトより後に読み込む:
+プラグインスクリプトは Embed API のスクリプトより後に、`async` を付けずに読み込む（`DOMContentLoaded` より前に登録しないと、作られた後の地図ではプラグインが動かない。読み込み順の注意は [Embed API リファレンス](embed-data-attributes.md) の「住所で位置を決める」を参照）:
 
 ```html
 <script src="https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key=YOUR-API-KEY"></script>
