@@ -52,14 +52,25 @@
   const container = document.getElementById('map');
   const message = document.getElementById('message');
 
+  const messages = {
+    ok: '',
+    'not-found': '住所が見つかりませんでした',
+    error: '住所を調べられませんでした。時間をおいて試してください',
+  };
+
   document.getElementById('search').addEventListener('click', () => {
     const address = document.getElementById('address').value.trim();
-    if (address) container.dataset.address = address;
+    if (!address) {
+      message.textContent = '住所を入力してください';
+      return;
+    }
+    message.textContent = '検索中…';
+    container.dataset.address = address;
   });
 
+  // 結果が前と同じ値でも、属性が書き込まれるたびに呼ばれる
   new MutationObserver(() => {
-    const status = container.dataset.addressStatus;
-    message.textContent = status === 'not-found' ? '住所が見つかりませんでした' : '';
+    message.textContent = messages[container.dataset.addressStatus] ?? '';
   }).observe(container, { attributes: true, attributeFilter: ['data-address-status'] });
 </script>
 ```

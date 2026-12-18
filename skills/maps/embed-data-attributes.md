@@ -35,12 +35,12 @@ div の中に HTML を書くと、マーカーのポップアップとして表�
 </div>
 ```
 
-`data-address` で町丁・字より細かい住所まで読めたときも、同じようにマーカーとポップアップが出る。
+`data-address` で町丁・字（またはそれより細かいところ）まで読めたときも、同じようにマーカーとポップアップが出る。
 
 ## data 属性一覧
 
 - 値はすべて文字列で書く。on/off の属性は小文字の `on` か `off` を書く。大文字小文字を区別する属性が多く、たとえば `data-hash="ON"` は同期せず、`data-loader="OFF"` はローディング表示を消さない（区別しないのは、UI コントロールの属性、`data-heatmap`、`data-mask-outline` だけ）。
-- 通常の埋め込みで指定しない `data-stage` と `data-api-url` は載せていない。
+- 通常の埋め込みで指定しない `data-stage` は載せていない。
 - 一覧に無い `data-*` 属性もそのまま Embed プラグインに渡る（[JavaScript API リファレンス](javascript-api.md) のプラグインの節を参照）。
 
 ### 位置・表示
@@ -75,6 +75,7 @@ div の中に HTML を書くと、マーカーのポップアップとして表�
 | `data-address` | 地図を置く日本の住所 | - |
 | `data-address-color` | 塗る範囲の色。塗り（不透明度 15%）と輪郭線の両方に使う。MapLibre GL JS が読める色（`#E4402F`、`rgb(228, 64, 47)`、`tomato` など）を書く。読めない値は `console.warn` で警告して既定の色にする | `#1e6ec8` |
 | `data-address-status` | プラグインが結果を書き込む属性（自分では書かない）。`ok`、`not-found`、`error` のどれか | - |
+| `data-address-level` | プラグインが、住所をどこまで読めたかを書き込む属性（自分では書かない）。`1`（都道府県）、`2`（市区町村）、`3`（町丁・字、街区）、`8`（住居表示・地番）のどれか。見つからないときと、`data-address` を空にしたときは消える | - |
 
 住所をどこまで読めたかで、塗る範囲とマーカーが変わる:
 
@@ -116,7 +117,7 @@ div の中に HTML を書くと、マーカーのポップアップとして表�
 
 | 属性 | 説明 | デフォルト |
 | --- | --- | --- |
-| `data-marker` | 地図の中心にマーカーを表示する（`on` / `off`）。`data-lat` と `data-lng` があるときか、`data-address` で町丁・字より細かい住所まで読めたときだけ表示される | `on` |
+| `data-marker` | 地図の中心にマーカーを表示する（`on` / `off`）。`data-lat` と `data-lng` があるときか、`data-address` で町丁・字（またはそれより細かいところ）まで読めたときだけ表示される | `on` |
 | `data-marker-color` | マーカーの色（CSS カラー値） | `#E4402F` |
 | `data-open-popup` | 読み込み時にマーカーのポップアップを開く（`on` / `off`） | `off` |
 | `data-custom-marker` | マーカーとして使う要素の CSS セレクタ | 指定なし |
@@ -283,4 +284,5 @@ GeoJSON の properties の値に応じて、色や大きさ、高さを変えて
 | `data-gesture-handling` | スクロールできるページで、地図の操作に 2 本指などを求める（`on` / `off`） | `on` |
 | `data-loader` | 地図の読み込み中にローディング表示を出す（`on` / `off`） | `on` |
 | `data-lazy-loading` | 要素が画面に入るまで地図の初期化を遅らせる。`off` にするとページの読み込み時にすぐ初期化する | `on` |
+| `data-api-url` | Geolonia API のベース URL（`/sources` の取得先）。自前の API や開発用の API を指すときだけ書く。相対 URL はページの URL を基準にする。`http://` か `https://` でない値は `console.warn` で警告して無視し、既定の API を使う | `https://api.geolonia.com/v1` |
 | `data-plugin` | プラグインに渡す値。embed 自身はこの値を見ず、`atts.plugin` としてプラグインに渡す。どの値で何をするかはプラグインが決める | `off` |

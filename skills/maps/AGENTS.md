@@ -7,7 +7,7 @@
 - Geolonia Maps は MapLibre GL JS の拡張。`maplibregl.*` を `geolonia.*` に置換すれば全メソッド・イベントが使える。
 - CDN 埋め込み: `<script src="https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key=YOUR-API-KEY"></script>`
 - `class="geolonia"` を持つ `<div>`（CSS で height 指定が必要）は自動で地図に変換される（Embed API）。
-- 地図の位置は `data-lat` / `data-lng`（座標）か `data-address`（日本の住所。`embed` の後に `https://cdn.geolonia.com/embed/v6/plugins/address.js` を読み込む）で決める。`data-address` は読めた範囲（都道府県、市区町村、町丁・字）を塗り、町丁・字より細かく読めたらマーカーを立てる。
+- 地図の位置は `data-lat` / `data-lng`（座標）か `data-address`（日本の住所。`embed` の後に `https://cdn.geolonia.com/embed/v6/plugins/address.js` を読み込む）で決める。`data-address` は読めた範囲（都道府県、市区町村、町丁・字）を塗り、町丁・字（またはそれより細かいところ）まで読めたらマーカーを立てる。
 - デフォルトのマップスタイルは `geolonia/basic-v2`。
 - 動的な操作は `new geolonia.Map(...)`（JavaScript API）。
 
