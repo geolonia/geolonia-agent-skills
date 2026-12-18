@@ -62,7 +62,7 @@ MapLibre GL JS は Mapbox GL JS v1.13（BSD ライセンス最後の版）から
    - `preserveDrawingBuffer` / `antialias` / `failIfMajorPerformanceCaveat` は `canvasContextAttributes` の中に移す。
 10. **分岐後の Mapbox 固有 API を書き換える**: `setFog` は `setSky`、`setFreeCameraOptions()` は `calculateCameraOptionsFromCameraLngLatAltRotation()` と `jumpTo` / `easeTo` / `flyTo` に置き換える（`getFreeCameraOptions()` に相当する API は無い）。Mapbox Standard スタイルの設定 API や 3D モデルレイヤーには対応するものが無い（[`references/known-gaps.md`](references/known-gaps.md)）。
 11. **Mapbox のサービスとプラグインを置き換える**: 日本の住所のジオコーディングは [`geolonia-map`](../maps/SKILL.md) スキルの `geocoding.md` を使う。経路検索（Directions）は Geolonia Maps に無いので、別のサービスを組み合わせる（[`references/known-gaps.md`](references/known-gaps.md)）。
-12. **ビルド・動作確認**: ブラウザで地図が表示され、自前のレイヤー、マーカー、ポップアップ、クリックイベントが動くことを確かめる。地図が真っ白なままでエラーも出ない場合は、まず手順 4 の worker の設定を疑う。
+12. **ビルド・動作確認**: ブラウザで地図が表示され、自前のレイヤー、マーカー、ポップアップ、クリックイベントが動くことを確かめる。地図が真っ白なままでエラーも出ない場合は、まず手順 4 の worker の設定を疑う（`maplibre-gl` v6 系の場合）。
 
 ## 手を動かす前に知っておくべきこと
 
