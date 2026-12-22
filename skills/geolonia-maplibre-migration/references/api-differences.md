@@ -100,7 +100,7 @@ webpack や esbuild では、`node_modules/maplibre-gl/dist/maplibre-gl-worker.m
 | `attributionControl` | 使われない | Geolonia の独自の出典のコントロールに置き換わる。`customAttribution` も表示されない（[`style-replacement.md`](style-replacement.md) の「出典の表示」） |
 
 - `setStyle()` でスタイルを差し替えると、`addSource` / `addLayer` / `addImage` で足したものが消える（差分だけが当たった場合は残ることもある）。これは MapLibre GL JS と同じ挙動で、移行で変わる点ではない。移行前のコードで足し直していなければ、[`geolonia-mapbox-migration`](../../geolonia-mapbox-migration/references/api-differences.md) の「スタイルを差し替えるとき」の手順で足し直す。
-- `pmtiles://` のプロトコルは、`GeoloniaMap` が最初の地図を作るときに自動で登録する。自分で `addProtocol('pmtiles', ...)` を呼んでいた場合は、その登録は maps-core の登録で上書きされる。
+- `pmtiles://` のプロトコルは、`GeoloniaMap` が最初の地図を作るときに自動で登録する。最初の地図を作る前に自分で `addProtocol('pmtiles', ...)` を呼んでいた場合は、その登録は maps-core の登録で上書きされる（`addProtocol` は後から呼んだほうが残る）。
 
 ## script タグで読み込んでいる場合
 
@@ -122,7 +122,7 @@ webpack や esbuild では、`node_modules/maplibre-gl/dist/maplibre-gl-worker.m
 ```
 
 - MapLibre GL JS の `<script>` と `<link>` は消す。CSS も worker も embed に同梱されている。
-- embed は自分を `window.maplibregl` にも入れるので、embed を読み込んだページでは `new maplibregl.Map(...)` と書いたままでも Geolonia の地図（`geolonia.Map`）ができる。ただし移行後のコードでは `geolonia.*` に書き換えておく。MapLibre GL JS の `<script>` を消し忘れると、読み込む順番によっては `window.maplibregl` が素の MapLibre に戻り、Geolonia のスタイルを素の `maplibregl.Map` に渡す形になる。
+- embed は自分を `window.maplibregl` にも入れるので、embed を読み込んだページでは `new maplibregl.Map(...)` と書いたままでも Geolonia の地図（`geolonia.Map`）ができる。ただし移行後のコードでは `geolonia.*` に書き換えておく。`maplibregl.Marker` も `geolonia.Marker` と同じものになり、マーカーは MapLibre の素の見た目ではなく Geolonia の既定の見た目になる。MapLibre GL JS の `<script>` を消し忘れると、読み込む順番によっては `window.maplibregl` が素の MapLibre に戻り、Geolonia のスタイルを素の `maplibregl.Map` に渡す形になる。
 - `<script type="module">` の中で `import * as maplibregl from '.../maplibre-gl.mjs'` としていた場合は、その import を消してグローバル変数の `geolonia` を使い、embed の `<script>` はその前に、`type="module"` を付けずに置く。
 - `<script>` には `async` / `defer` / `type="module"` を付けない。`embed/v6` は WebGL 1 しか使えない端末では MapLibre GL JS v5 系の版を自動で読み込み直して地図を表示するが、`type="module"` ではこの切り替えが動かない。`async` / `defer` では、後に続くインラインの `<script>` が embed より先に動いて `geolonia.Map` がまだ無いことがある。
 - API キーは `<script>` の URL の `geolonia-api-key` で渡す。

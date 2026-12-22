@@ -70,7 +70,7 @@ Geolonia のスタイル（`https://cdn.geolonia.com/style/...` など）やタ�
 
 - 置き換えるのは地図を作るクラスとスタイルだけで、MapLibre の API を Geolonia 用に書き換えようとしない。`GeoloniaMap` は `maplibregl.Map` のメソッドとイベントをすべて持つ。
 - npm の `@geolonia/maps-core` も CDN の `embed/v6` も、通常は MapLibre GL JS v6 系の上で動く（`embed/v6` は内部で `@geolonia/maps-core` を使っている）。CDN 版は WebGL 1 しか使えない端末では v5 系の版に自動で切り替わる。npm 版（v6 系）はバンドラと worker の設定が要り、CDN 版は `<script>` 1 行で worker も同梱されている。
-- `GeoloniaMap` は `pmtiles://` のプロトコルを最初の地図を作るときに自動で登録する。自分で `addProtocol('pmtiles', ...)` を呼んでいた場合は、その登録は maps-core の登録で上書きされる。
+- `GeoloniaMap` は `pmtiles://` のプロトコルを最初の地図を作るときに自動で登録する。最初の地図を作る前に自分で `addProtocol('pmtiles', ...)` を呼んでいた場合は、その登録は maps-core の登録で上書きされる（`addProtocol` は後から呼んだほうが残る）。
 - API キーを公開リポジトリやコミットに直書きしない。
 
 ## リファレンス
