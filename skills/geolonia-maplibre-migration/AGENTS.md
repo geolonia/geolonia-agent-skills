@@ -8,7 +8,7 @@
 
 - `GeoloniaMap` は `maplibregl.Map` を継承している。移行は `new maplibregl.Map(...)` を `new GeoloniaMap(...)` に置き換え、スタイルを Geolonia のものにして `apiKey` を渡すこと。`addSource`、`addLayer`、`Marker`、`Popup`、イベント、式はそのまま動く。
 - Geolonia のスタイルやタイルを素の `maplibregl.Map` から読み込む使い方はサポートの対象外。スタイルの URL だけを差し替えて済ませない。
-- npm の `maplibre-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core maplibre-gl@6`）。`maplibre-gl` は v6 系か 5.24.1 以降の v5 系が要り、古い版が入っていると maps-core だけを入れようとしても peer dependency の衝突で失敗する。v6 系では `setWorkerUrl()` が要る。ESM 専用。
+- npm の `maplibre-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core maplibre-gl@6`）。`maplibre-gl` は v6 系か 5.24.1 以降の v5 系が要り、古い版が入っていると maps-core だけを入れようとしても peer dependency の衝突で失敗する。v6 系では `setWorkerUrl()` が要る。v5 系では要らないが、CSP では `worker-src blob:` を許可する。ESM 専用。
 - script タグの MapLibre GL JS は CDN の `embed/v6` に移す（`geolonia.Map`）。MapLibre の `<script>` と `<link>` は消す。worker と CSS は同梱。`<script>` には `async` / `defer` / `type="module"` を付けない。
 - `react-map-gl/maplibre` には `@geolonia/maps-react` があるが、API 互換ではない（`center` / `zoom` / `style`、`<Marker lng lat>`）。`maplibre-gl` は v6 系だけ。
 - 出典は Geolonia のスタイルの分が自動で出る。自前のデータの出典はソースの `attribution` に書く。
@@ -20,7 +20,7 @@
 | `new maplibregl.Map({...})` | `new GeoloniaMap({...})`（`import { GeoloniaMap } from '@geolonia/maps-core'`） |
 | `maplibre-gl/dist/maplibre-gl.css` だけ | `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` |
 | `style: { version: 8, sources: { osm: { type: 'raster', ... } } }` | `style: 'geolonia/basic-v2'` など（`style` は文字列だけ）。同じオブジェクトにあった自前のソースとレイヤーは `load` の後に足し直す |
-| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。配信元の API キーは、ほかに使うソースが無ければ消す |
+| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。その style.json に自前で足したソースとレイヤーは `load` の後に足し直す。配信元の API キーは、ほかに使うソースが無ければ消す |
 | ソースの `attribution: '© OpenStreetMap contributors'`（置き換えたベースマップの分） | 消す（Geolonia のスタイルの出典は自動で出る） |
 | `attributionControl: { customAttribution: '...' }` | 自前のデータのソースの `attribution` に書く |
 | `source: 'openmaptiles'` | 移行先のスタイルのソース ID（`geolonia/basic-v2` では `geolonia`） |

@@ -55,7 +55,7 @@ new maplibregl.Marker().setLngLat([139.7671, 35.6812]).setPopup(new maplibregl.P
 ```
 
 - 変わるのは地図を作るクラスと `style`、`apiKey`、CSS の import だけ。`Marker` や `Popup` は `maplibre-gl` のものをそのまま使う。Geolonia の既定の見た目のマーカーにしたい場合だけ、`@geolonia/maps-core` の `GeoloniaMarker` を使う。
-- `@geolonia/maps-core` は `maplibre-gl` の v6 系と v5 系（5.24.1 以降）のどちらでも動く。v6 系は WebGL 2 が要るので、WebGL 1 しか使えない端末も対象にするなら v5 系にとどめる。どちらにするかはインストール時に決まり、実行時には切り替わらない。
+- `@geolonia/maps-core` は `maplibre-gl` の v6 系と v5 系（5.24.1 以降）のどちらでも動く。v6 系は WebGL 2 が要るので、WebGL 1 しか使えない端末も対象にするなら v5 系にとどめる。どちらにするかはインストール時に決まり、実行時には切り替わらない。v5 系では下の「worker の設定」は要らないが、worker は Blob URL から動くので、Content-Security-Policy を設定しているページでは `worker-src blob:` を許可する。
 - `maplibre-gl` v6 と `@geolonia/maps-core` は **ESM 専用**。`require()` では読めない。
 - CSS は `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` の 2 つが要る。
 
