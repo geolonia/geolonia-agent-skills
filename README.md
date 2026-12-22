@@ -20,6 +20,7 @@ Geolonia Maps（MapLibre GL JS ベース）を使った地図アプリの開発�
 Google Maps JavaScript API から `@geolonia/maps-suite`（Google Maps 互換 API を持つ
 MapLibre GL JS ベースのライブラリ）への移行を支援します。
 
+- **移行先**: npm でバンドルしているコードは `@geolonia/maps-suite`、script タグで Google Maps を読み込んでいるページは CDN の `maps-suite/v2`、React のラッパーは `@geolonia/maps-react`（API 互換ではない）
 - **移行手順**: 棚卸し → インストール → API キー取得 → 地図初期化 → マーカー/InfoWindow/
   クラスタリング → 図形 → GeoJSON → カメラ操作 → ビルド・動作確認
 - **API 対応表**: `google.maps.*` と `geolonia.maps.*` のクラス・メソッド対応

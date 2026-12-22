@@ -11,6 +11,9 @@
 - 移行先は `@geolonia/maps-suite`（`npm install @geolonia/maps-suite maplibre-gl`）。
   Google Maps 互換クラスを `geolonia.maps.*` として提供する。ESM 専用で、`maplibre-gl` は
   v6.11.2 以上の v6 系が必要。worker は同梱されているので設定は要らない。
+- CSS はエントリポイントで `import 'maplibre-gl/dist/maplibre-gl.css'` と `import '@geolonia/maps-core/css'` の 2 つを読み込む。
+- script タグで Google Maps を読み込んでいるページは、CDN の `maps-suite/v2`（`<script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY">`）に移し、`const { geolonia } = GeoloniaMapsSuite;` で使う。CSS と worker は同梱。`callback=` は無いので、`async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。
+- `@vis.gl/react-google-maps` などの React のラッパーには `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（`center` は `[lng, lat]`、`<Marker lat lng>`）。
 - ローダーは `import { geolonia } from '@geolonia/maps-suite'`。
   `geolonia.maps.importLibrary()` も使えるが、`geolonia.maps.*` を直接参照する方が
   書き分けが要らず簡単。

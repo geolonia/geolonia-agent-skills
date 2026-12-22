@@ -47,6 +47,14 @@ v2.2.0 時点で使える主なものは次のとおり。
 `mapTypeId` などは未実装。**移行を始める前に、対象コードが何を
 使っているか棚卸しし、このスキルの「既知のギャップ」を必ず確認すること。**
 
+## 移行先の選び方
+
+| 移行元のコード | 移行先 |
+| --- | --- |
+| npm でバンドルしている（`@googlemaps/js-api-loader` など） | npm の `@geolonia/maps-suite`。このスキルの本線 |
+| `<script src="https://maps.googleapis.com/maps/api/js?...">` で読み込んでいる | CDN の `maps-suite/v2`（`GeoloniaMapsSuite.geolonia.maps.*`）。差分は [`references/api-differences.md`](references/api-differences.md) の「script タグで読み込んでいる場合」 |
+| `@vis.gl/react-google-maps` などの React のラッパーを使っている | `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（たとえば `<Map>` の `center` は `{ lat, lng }` ではなく `[lng, lat]` の配列で、`<Marker>` の座標は `lat` / `lng` の props）。対応表はこのスキルの範囲外なので、パッケージの README を読んで書き換える。`maplibre-gl` は v6 系だけに対応し、多くのバンドラでは `setWorkerUrl()` の設定が要る（[`geolonia-mapbox-migration`](../geolonia-mapbox-migration/references/api-differences.md) の「worker の設定」） |
+
 ## いつ使うか（When to Use This Skill）
 
 - Google Maps JavaScript API（`google.maps.*`）で書かれたコードを Geolonia Maps へ移行したい
@@ -71,7 +79,8 @@ v2.2.0 時点で使える主なものは次のとおり。
    （`maplibre-gl` は peer dependency）。**版は指定せず最新を入れる。**
    入った版は `npm ls @geolonia/maps-suite maplibre-gl` で確認しておく。パッケージは
    **ESM 専用**（`require()` では読めない）で、`maplibre-gl` は v6.11.2 以上の v6 系が必要。worker は
-   パッケージに同梱されるので `setWorkerUrl()` 等の設定は要らない
+   パッケージに同梱されるので `setWorkerUrl()` 等の設定は要らない。CSS は、エントリポイントで
+   `import 'maplibre-gl/dist/maplibre-gl.css'` と `import '@geolonia/maps-core/css'` の 2 つを読み込む
    （[`references/api-differences.md`](references/api-differences.md)）。
 3. **API キーの取得**: [app.geolonia.com](https://app.geolonia.com/) のコンソールで発行する
    （組織内に共有のデモキーは無い）。外部の style.json を使う場合は不要。
