@@ -19,7 +19,7 @@ npm install @geolonia/maps-suite maplibre-gl
 - MapLibre の worker はパッケージに同梱されていて、最初の `Map` を作る前に自動で設定される。
   `maplibregl.setWorkerUrl()` を書く必要は無い。worker は Blob URL から動くので、
   Content-Security-Policy を設定しているページでは `worker-src blob:` を許可する。
-- CSS は、アプリのエントリポイントで次の 2 つを読み込む。`maplibre-gl` の CSS は maps-suite も中で `import` しているので、CSS の `import` を扱えるバンドラなら書かなくても入るが、何を読み込んでいるかが分かるように自分でも書いておく（同じモジュールなので二重には読み込まれない）。`@geolonia/maps-core/css`（maps-suite の依存の `@geolonia/maps-core` の CSS）は maps-suite が読み込まないので必ず書く。これが無いと、読み込み中の表示やエラーの表示などに見た目が付かない。
+- CSS は、アプリのエントリポイントで次の 2 つを必ず読み込む。どちらかが欠けると、コントロールやポップアップ、読み込み中の表示などの見た目が崩れる。`@geolonia/maps-core/css`（maps-suite の依存の `@geolonia/maps-core` の CSS）は maps-suite が読み込まない。これが無いと、読み込み中の表示やエラーの表示などに見た目が付かない。
 
   ```js
   import 'maplibre-gl/dist/maplibre-gl.css';
@@ -83,6 +83,7 @@ const map = new geolonia.maps.Map(document.getElementById('map'), {
   zoom,
   style: 'geolonia/gsi', // または 'geolonia/basic-v2' など
   apiKey: API_KEY,
+  threeDimensional: false, // Google Maps の既定と同じ平面の表示にする（省略すると 3D の建物が出る）
 });
 ```
 
@@ -254,7 +255,8 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 <script>
   const { geolonia } = GeoloniaMapsSuite;
   const position = { lat: 35.681236, lng: 139.767125 };
-  const map = new geolonia.maps.Map(document.getElementById('map'), { center: position, zoom: 15 });
+  // Google Maps の既定（mapId なし）と同じ平面の表示にするため、3D の建物を切る
+  const map = new geolonia.maps.Map(document.getElementById('map'), { center: position, zoom: 15, threeDimensional: false });
   new geolonia.maps.Marker({ position, map, title: '東京駅' });
 </script>
 ```
