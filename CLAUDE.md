@@ -35,8 +35,10 @@ skills/
 ## 方針
 
 - セットアップは CDN 埋め込みに統一（npm install は使わない）。ただし
-  `geolonia-google-maps-migration` は `@geolonia/maps-suite` の npm パッケージ利用が前提
-  （Google Maps からの移行元コードが npm ベースであることが多いため）。
+  `geolonia-google-maps-migration` は `@geolonia/maps-suite` の npm パッケージ利用を本線にし
+  （Google Maps からの移行元コードが npm ベースであることが多いため）、
+  script タグで読み込んでいるコードには CDN の `maps-suite/v2` を、
+  `@vis.gl/react-google-maps` を使っているコードには `@geolonia/maps-react` を案内する。
   `geolonia-mapbox-migration` も同じ理由で `@geolonia/maps-core` の npm パッケージ利用を本線にし、
   script タグで読み込んでいるコードには CDN の `embed/v6` を案内する。`geolonia-maplibre-migration` も同じ。
   素の `maplibregl.Map` に Geolonia のスタイルを渡す使い方はサポートの対象外なので、`GeoloniaMap` への置き換えを本線にする
