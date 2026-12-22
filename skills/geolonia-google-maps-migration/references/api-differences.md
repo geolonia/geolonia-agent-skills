@@ -14,7 +14,7 @@ npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite pe
 
 - `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v2.2.3 では `6.23.1`）。worker とメインスレッドがやり取りするクラスの集合は minor 版の間でも変わることがあり、版が違うと地図が読み込まれないことがあるため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
 - `maplibre-gl` の版を書かずに `npm install @geolonia/maps-suite maplibre-gl` とすると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まる。v5 以前など別の版が入っているプロジェクトも、上のコマンドで固定の版に揃う。maps-suite を上げるときも、同じコマンドを実行し直す。
-- 理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。`npm view @geolonia/maps-suite` は最新版の peer を返すので、固定した版の peer と違うと `ERESOLVE` で止まる。
+- 理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。`npm view @geolonia/maps-suite` は最新版の peer を返すので、固定した版の peer と違うと `ERESOLVE` で止まる。固定する版は v2.2.3 以降にする。v2.2.2 以前は peer が `^6.11.2` の範囲指定なので、`npm view` が返す範囲から npm が範囲内の最新版を選び、同梱の worker（6.11.2）と違う版が入る。
 - パッケージは **ESM 専用**。`require('@geolonia/maps-suite')` では読めないので、
   `import` で読み込む（CommonJS のコードは移行時に ESM へ書き換える）。
 - MapLibre の worker はパッケージに同梱されていて、最初の `Map` を作る前に自動で設定される。

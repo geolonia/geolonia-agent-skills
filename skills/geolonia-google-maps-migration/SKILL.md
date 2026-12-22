@@ -77,7 +77,7 @@ v2.2.3 時点で使える主なものは次のとおり。
    （[`references/known-gaps.md`](references/known-gaps.md)）。
 2. **インストール**: `npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"`
    （`maplibre-gl` は peer dependency で、maps-suite が同梱する worker と同じ版に完全一致で固定されている。v2.2.3 では 6.23.1）。
-   **maps-suite の版は指定せず最新を入れる。** `maplibre-gl` の版を書かずに入れると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まるので、固定の版を `npm view` で取り出して指定する。理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。版ごとに `maplibre-gl` の固定の版が違うため。
+   **maps-suite の版は指定せず最新を入れる。** `maplibre-gl` の版を書かずに入れると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まるので、固定の版を `npm view` で取り出して指定する。理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。版ごとに `maplibre-gl` の固定の版が違うため。固定する版は v2.2.3 以降にする。v2.2.2 以前は peer が `^6.11.2` の範囲指定で、この手順では同梱の worker（6.11.2）と違う `maplibre-gl` が入る。
    入った版は `npm ls @geolonia/maps-suite maplibre-gl` で確認しておく。パッケージは
    **ESM 専用**（`require()` では読めない）。worker は
    パッケージに同梱されるので `setWorkerUrl()` 等の設定は要らない。CSS は、エントリポイントで
