@@ -22,10 +22,14 @@ skills/
 │   ├── SKILL.md               # Google Maps → @geolonia/maps-suite 移行手順 + 振り返り
 │   ├── AGENTS.md              # 凝縮版クイックリファレンス
 │   └── references/            # 既知のギャップ・API差異・回避策の実装例
-└── geolonia-mapbox-migration/
-    ├── SKILL.md               # Mapbox GL JS → @geolonia/maps-core / CDN 移行手順
+├── geolonia-mapbox-migration/
+│   ├── SKILL.md               # Mapbox GL JS → @geolonia/maps-core / CDN 移行手順
+│   ├── AGENTS.md              # 凝縮版クイックリファレンス
+│   └── references/            # API の違い・Mapbox 固有機能の代替
+└── geolonia-maplibre-migration/
+    ├── SKILL.md               # MapLibre GL JS → @geolonia/maps-core / CDN 移行手順
     ├── AGENTS.md              # 凝縮版クイックリファレンス
-    └── references/            # API の違い・Mapbox 固有機能の代替
+    └── references/            # API の違い・スタイルと出典の置き換え
 ```
 
 ## 方針
@@ -34,7 +38,8 @@ skills/
   `geolonia-google-maps-migration` は `@geolonia/maps-suite` の npm パッケージ利用が前提
   （Google Maps からの移行元コードが npm ベースであることが多いため）。
   `geolonia-mapbox-migration` も同じ理由で `@geolonia/maps-core` の npm パッケージ利用を本線にし、
-  script タグで読み込んでいるコードには CDN の `embed/v6` を案内する
+  script タグで読み込んでいるコードには CDN の `embed/v6` を案内する。`geolonia-maplibre-migration` も同じ。
+  素の `maplibregl.Map` に Geolonia のスタイルを渡す使い方はサポートの対象外なので、`GeoloniaMap` への置き換えを本線にする
 - SKILL.md は軽量に保ち、詳細は参照ファイルに分離する
 - Geolonia Maps は MapLibre GL JS の拡張であることを前提とする
 - `@geolonia/maps-suite` の既知の未実装機能・互換性バグはライブラリ側の課題管理で追跡し、
