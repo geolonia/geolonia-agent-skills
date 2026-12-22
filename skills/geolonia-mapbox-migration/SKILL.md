@@ -40,6 +40,7 @@ MapLibre GL JS は Mapbox GL JS v1.13（BSD ライセンス最後の版）から
 
 - 新規実装（Mapbox からの移行ではない）→ [`geolonia-map`](../maps/SKILL.md) スキルを使う
 - Google Maps JavaScript API からの移行 → [`geolonia-google-maps-migration`](../geolonia-google-maps-migration/SKILL.md) スキルを使う
+- すでに MapLibre GL JS で書かれたコードの移行 → [`geolonia-maplibre-migration`](../geolonia-maplibre-migration/SKILL.md) スキルを使う
 - Mapbox を使い続けたまま Mapbox の機能を使いたい（移行ではない）
 
 ## 移行手順（npm の mapbox-gl から @geolonia/maps-core へ）
@@ -89,3 +90,4 @@ MapLibre GL JS は Mapbox GL JS v1.13（BSD ライセンス最後の版）から
 
 - [`geolonia-map`](../maps/SKILL.md): 移行後の実装で Embed API / JavaScript API / ジオコーディングを使う際の一般的なガイド
 - [`geolonia-google-maps-migration`](../geolonia-google-maps-migration/SKILL.md): Google Maps JavaScript API からの移行
+- [`geolonia-maplibre-migration`](../geolonia-maplibre-migration/SKILL.md): MapLibre GL JS からの移行

@@ -57,6 +57,7 @@ v2.2.0 時点で使える主なものは次のとおり。
 
 - 新規実装（Google Maps からの移行ではない）→ [`geolonia-map`](../maps/SKILL.md) スキルを使う
 - Mapbox GL JS からの移行 → [`geolonia-mapbox-migration`](../geolonia-mapbox-migration/SKILL.md) スキルを使う
+- MapLibre GL JS からの移行 → [`geolonia-maplibre-migration`](../geolonia-maplibre-migration/SKILL.md) スキルを使う
 
 ## 移行手順
 

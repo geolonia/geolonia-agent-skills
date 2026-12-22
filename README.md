@@ -41,6 +41,16 @@ Mapbox GL JS から Geolonia Maps への移行を支援します。MapLibre GL J
 
 記述は `@geolonia/maps-core` v0.10.3（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.4.0、MapLibre GL JS v6.21.0）の時点です。
 
+### geolonia-maplibre-migration
+
+MapLibre GL JS で書かれたコードを Geolonia Maps へ移行するのを支援します。`@geolonia/maps-core` の `GeoloniaMap` は `maplibregl.Map` を継承しているので、地図を作るクラスとスタイルを置き換えれば、ほかのコードはおおむねそのまま動きます（`maplibre-gl` を v6 系に上げる場合は、`import maplibregl from 'maplibre-gl'` を `import * as maplibregl from 'maplibre-gl'` に書き換えるなど、v6 の変更への対応も要ります）。Geolonia のスタイルを素の `maplibregl.Map` に渡す使い方はサポートの対象外なので、このスキルはクラスの置き換えを本線にします。
+
+- **移行先**: npm の `maplibre-gl` は `@geolonia/maps-core`、script タグの MapLibre GL JS は CDN の `embed/v6`、`react-map-gl/maplibre` は `@geolonia/maps-react`（API 互換ではない）
+- **置き換えるもの**: OpenStreetMap のラスタータイルやほかの配信元のスタイル、自分で書いていた出典、ベースマップのソースとレイヤーの ID、API キー、worker の設定
+- **範囲外**: Leaflet で書かれたコード（API がまったく違うため）
+
+記述は `@geolonia/maps-core` v0.10.3（`maplibre-gl` v6 系）と CDN の `embed/v6`（`@geolonia/embed` v6.4.0、MapLibre GL JS v6.21.0）の時点です。
+
 ## 要件
 
 - Claude Code v1.0.33 以降
@@ -114,12 +124,18 @@ skills/
 │       ├── api-differences.md # 細部が異なる API（InfoWindow.open() など）
 │       ├── marker-icons.md    # マーカーアイコン（SymbolPath / 画像 URL）
 │       └── shapes.md          # 図形（Polyline/Polygon/Rectangle/Circle）の移行
-└── geolonia-mapbox-migration/
+├── geolonia-mapbox-migration/
+│   ├── SKILL.md               # メインスキル定義（移行先の選び方 + 移行手順）
+│   ├── AGENTS.md              # 凝縮版クイックリファレンス
+│   └── references/
+│       ├── api-differences.md # import・worker 設定・GeoloniaMap の既定値・CDN の場合の差分
+│       └── known-gaps.md      # Mapbox 固有の機能と、その代わりに使うもの
+└── geolonia-maplibre-migration/
     ├── SKILL.md               # メインスキル定義（移行先の選び方 + 移行手順）
     ├── AGENTS.md              # 凝縮版クイックリファレンス
     └── references/
-        ├── api-differences.md # import・worker 設定・GeoloniaMap の既定値・CDN の場合の差分
-        └── known-gaps.md      # Mapbox 固有の機能と、その代わりに使うもの
+        ├── api-differences.md # import・古い版から上げる場合・worker 設定・GeoloniaMap の既定値・CDN の場合の差分
+        └── style-replacement.md # スタイル・出典・ベースマップの ID の置き換え
 ```
 
 ## ライセンス
