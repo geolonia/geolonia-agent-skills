@@ -20,7 +20,7 @@
 | `new maplibregl.Map({...})` | `new GeoloniaMap({...})`（`import { GeoloniaMap } from '@geolonia/maps-core'`） |
 | `maplibre-gl/dist/maplibre-gl.css` だけ | `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` |
 | `style: { version: 8, sources: { osm: { type: 'raster', ... } } }` | `style: 'geolonia/basic-v2'` など（`style` は文字列だけ）。同じオブジェクトにあった自前のソースとレイヤーは `load` の後に足し直す |
-| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。その style.json に自前で足したソースとレイヤーは `load` の後に足し直す。配信元の API キーは、ほかに使うソースが無ければ消す |
+| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。その style.json に自前で足したソースとレイヤーは `load` の後に足し直す。配信元の API キーは、ほかのソースにもジオコーディングなど地図以外の機能にも使っていなければ消す |
 | ソースの `attribution: '© OpenStreetMap contributors'`（置き換えたベースマップの分） | 消す（Geolonia のスタイルの出典は自動で出る） |
 | `attributionControl: { customAttribution: '...' }` | 自前のデータのソースの `attribution` に書く |
 | `source: 'openmaptiles'` | 移行先のスタイルのソース ID（`geolonia/basic-v2` では `geolonia`） |
