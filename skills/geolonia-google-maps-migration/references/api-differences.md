@@ -12,7 +12,7 @@
 npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"
 ```
 
-- `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v2.2.3 では `6.23.1`）。worker とメインスレッドの版が違うと、地図が読み込まれないため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
+- `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v2.2.3 では `6.23.1`）。worker とメインスレッドがやり取りするクラスの集合は minor 版の間でも変わることがあり、版が違うと地図が読み込まれないことがあるため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
 - `maplibre-gl` の版を書かずに `npm install @geolonia/maps-suite maplibre-gl` とすると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まる。v5 以前など別の版が入っているプロジェクトも、上のコマンドで固定の版に揃う。maps-suite を上げるときも、同じコマンドを実行し直す。
 - パッケージは **ESM 専用**。`require('@geolonia/maps-suite')` では読めないので、
   `import` で読み込む（CommonJS のコードは移行時に ESM へ書き換える）。
@@ -27,7 +27,7 @@ npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite pe
   ```
 
   `@geolonia/maps-core` は maps-suite の依存として入る。依存を巻き上げない pnpm などで `@geolonia/maps-core/css` が解決できない場合は、`@geolonia/maps-core` も直接インストールする（版は `npm ls @geolonia/maps-core` で maps-suite が使っている版に合わせる）。
-- `--legacy-peer-deps` や `--force` で固定と違う版の `maplibre-gl` が入ると、両方の版を示す警告がコンソールに出て、地図が読み込まれない（`can't deserialize unregistered class` などのエラーが出る）。警告が示す版の `maplibre-gl` を入れ直す。
+- `--legacy-peer-deps` や `--force` で固定と違う版の `maplibre-gl` が入ると、両方の版を示す警告がコンソールに出る。版の組み合わせによっては地図が読み込まれず、`can't deserialize unregistered class` などのエラーが出る。警告が示す版の `maplibre-gl` を入れ直す。
 
 ## モジュールの取得方法
 

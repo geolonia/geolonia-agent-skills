@@ -54,7 +54,7 @@
   渡さない（存在しないフィールド）。既定 UI を消すなら `disableDefaultUI: true` で一括指定する。
   `gestureHandling` / `minZoom` / `maxZoom` は使える。
 - `require()` で読み込まない（ESM 専用）。`maplibregl.setWorkerUrl()` も書かない（worker は同梱）。
-- `maplibre-gl` を版を書かずに入れない。`maplibre-gl` の最新版が maps-suite の固定の版より新しくなると `ERESOLVE` で止まる。`--legacy-peer-deps` や `--force` で固定を外さない（worker と版が食い違い、地図が読み込まれない）。
+- `maplibre-gl` を版を書かずに入れない。`maplibre-gl` の最新版が maps-suite の固定の版より新しくなると `ERESOLVE` で止まる。`--legacy-peer-deps` や `--force` で固定を外さない（worker と版が食い違い、地図が読み込まれないことがある）。
 - `Geocoder` に `location`（逆ジオコーディング）や `placeId` を渡さない。`INVALID_REQUEST` で reject される。
   CSP のあるページでは `https://japanese-addresses-v2.geoloniamaps.com` を `connect-src` に足す。
 - `center` / `zoom` の指定漏れを放置しない。既定値は `{ lat: 0, lng: 0 }` / `zoom: 0`（全球）。
