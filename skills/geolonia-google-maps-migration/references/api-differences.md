@@ -238,6 +238,7 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 
 ```html
 <!-- Before（Google Maps） -->
+<div id="map" style="height: 400px"></div>
 <script>
   function initMap() {
     const position = { lat: 35.681236, lng: 139.767125 };
@@ -248,6 +249,7 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 <script src="https://maps.googleapis.com/maps/api/js?key=GOOGLE-API-KEY&callback=initMap" async defer></script>
 
 <!-- After（maps-suite の CDN） -->
+<div id="map" style="height: 400px"></div>
 <script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY"></script>
 <script>
   const { geolonia } = GeoloniaMapsSuite;
@@ -258,7 +260,7 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 ```
 
 - API キーは `<script>` の URL の `key` で渡す（Google Maps と同じパラメータ名）。`MapOptions` の `apiKey` で渡してもよい。
-- `callback=initMap` の仕組みは無い。`<script>` に `async` / `defer` を付けずに読み込み、後に続く `<script>` で地図を作る。`async` / `defer` を残すと、後に続くインラインの `<script>` が動く時点で `GeoloniaMapsSuite` がまだ無いことがある。
-- MapLibre の CSS と worker は同梱されているので、`<link>` も `setWorkerUrl()` も要らない。
+- `callback=initMap` の仕組みは無い。`<script>` に `async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。`async` / `defer` を残すと、後に続くインラインの `<script>` が動く時点で `GeoloniaMapsSuite` がまだ無いことがある。`type="module"` を付けると `GeoloniaMapsSuite` がグローバル変数にならず、URL の `key` も読まれない。
+- MapLibre の CSS と worker は同梱されているので、`<link>` も `setWorkerUrl()` も要らない。worker は Blob URL から動くので、Content-Security-Policy を設定しているページでは `worker-src blob:` を許可する。
 - `google.maps.X` は `geolonia.maps.X` に置き換える。クラスとメソッドの違いは、このページのほかの節と [`known-gaps.md`](known-gaps.md) がそのまま当てはまる。
 - この節の動作は、記述の時点で `cdn.geolonia.com/maps-suite/v2/maps-suite.js` が配信していたものを、`localhost` で `YOUR-API-KEY` を使って確かめた。

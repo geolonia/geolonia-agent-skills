@@ -53,7 +53,7 @@ v2.2.0 時点で使える主なものは次のとおり。
 | --- | --- |
 | npm でバンドルしている（`@googlemaps/js-api-loader` など） | npm の `@geolonia/maps-suite`。このスキルの本線 |
 | `<script src="https://maps.googleapis.com/maps/api/js?...">` で読み込んでいる | CDN の `maps-suite/v2`（`GeoloniaMapsSuite.geolonia.maps.*`）。差分は [`references/api-differences.md`](references/api-differences.md) の「script タグで読み込んでいる場合」 |
-| `@vis.gl/react-google-maps` などの React のラッパーを使っている | `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（たとえば `<Map>` の `center` は `{ lat, lng }` ではなく `[lng, lat]` の配列で、`<Marker>` の座標は `lat` / `lng` の props）。対応表はこのスキルの範囲外なので、パッケージの README を読んで書き換える。`maplibre-gl` は v6 系だけに対応し、`setWorkerUrl()` の設定が要る（[`geolonia-mapbox-migration`](../geolonia-mapbox-migration/references/api-differences.md) の「worker の設定」） |
+| `@vis.gl/react-google-maps` などの React のラッパーを使っている | `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（たとえば `<Map>` の `center` は `{ lat, lng }` ではなく `[lng, lat]` の配列で、`<Marker>` の座標は `lat` / `lng` の props）。対応表はこのスキルの範囲外なので、パッケージの README を読んで書き換える。`maplibre-gl` は v6 系だけに対応し、多くのバンドラでは `setWorkerUrl()` の設定が要る（[`geolonia-mapbox-migration`](../geolonia-mapbox-migration/references/api-differences.md) の「worker の設定」） |
 
 ## いつ使うか（When to Use This Skill）
 
