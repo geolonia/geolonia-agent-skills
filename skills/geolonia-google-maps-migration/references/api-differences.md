@@ -1,6 +1,6 @@
 # Google Maps と @geolonia/maps-suite の細かい API の違い
 
-記述は `@geolonia/maps-suite` v2.2.0 時点。**常に最新版を使い、インストール済みの版が
+記述は `@geolonia/maps-suite` v2.2.3 時点。**常に最新版を使い、インストール済みの版が
 これより新しい場合は `node_modules/@geolonia/maps-suite/dist/npm/index.d.ts` を正とする。**
 
 見た目は「ほぼ同じ」だが、そのまま移植すると壊れる細部をまとめる。「存在しない機能」は
@@ -9,11 +9,11 @@
 ## インストールと読み込み
 
 ```sh
-npm install @geolonia/maps-suite maplibre-gl
+npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"
 ```
 
-- `maplibre-gl` は peer dependency で、**v6 系**（`^6.11.2`）が必要。v5 以前が入っている
-  プロジェクトでは `npm install maplibre-gl@^6.11.2` で上げる。
+- `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v2.2.3 では `6.23.1`）。worker とメインスレッドの版が違うと、地図が読み込まれないため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
+- `maplibre-gl` の版を書かずに `npm install @geolonia/maps-suite maplibre-gl` とすると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まる。v5 以前など別の版が入っているプロジェクトも、上のコマンドで固定の版に揃う。maps-suite を上げるときも、同じコマンドを実行し直す。
 - パッケージは **ESM 専用**。`require('@geolonia/maps-suite')` では読めないので、
   `import` で読み込む（CommonJS のコードは移行時に ESM へ書き換える）。
 - MapLibre の worker はパッケージに同梱されていて、最初の `Map` を作る前に自動で設定される。
@@ -27,9 +27,7 @@ npm install @geolonia/maps-suite maplibre-gl
   ```
 
   `@geolonia/maps-core` は maps-suite の依存として入る。依存を巻き上げない pnpm などで `@geolonia/maps-core/css` が解決できない場合は、`@geolonia/maps-core` も直接インストールする（版は `npm ls @geolonia/maps-core` で maps-suite が使っている版に合わせる）。
-- 同梱の worker は maps-suite のビルドに使った `maplibre-gl` の版のもの。別の版の
-  `maplibre-gl` を入れていると、両方の版を示す警告がコンソールに出る。地図の表示が
-  おかしい場合は、警告が示す版の `maplibre-gl` を入れる。
+- `--legacy-peer-deps` や `--force` で固定と違う版の `maplibre-gl` が入ると、両方の版を示す警告がコンソールに出て、地図が読み込まれない（`can't deserialize unregistered class` などのエラーが出る）。警告が示す版の `maplibre-gl` を入れ直す。
 
 ## モジュールの取得方法
 
@@ -188,7 +186,7 @@ new geolonia.maps.Marker({ position: results[0].geometry.location, map });
   `place_id` は常に空文字列。
 - `geometry.location_type` は、住居表示住所か地番の位置まで特定できたときが `ROOFTOP`、
   町字・市区町村・都道府県の代表点のときが `APPROXIMATE`。入力より粗い位置しか得られなかった
-  場合や、建物名などが残った場合は `partial_match: true` になる。
+  場合、建物名などが残った場合、都道府県を省いた市区町村名に同じ名前の別の市区町村がある場合（`中央区`、`府中市` など）は `partial_match: true` になる。
 - 住所を特定できないと `code` が `ZERO_RESULTS` の `MapsRequestError` で reject される。
   reject させずに空の `results` を受け取りたいときは `fulfillOnZeroResults: true` を渡す。
   住所データの取得に失敗したときは `code` が `ERROR` になる。ただし取得の失敗をすべて検出できる

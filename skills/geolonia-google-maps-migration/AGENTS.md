@@ -1,6 +1,6 @@
 # Geolonia Google Maps 移行 クイックリファレンス（エージェント向け）
 
-`SKILL.md` の凝縮版。記述は `@geolonia/maps-suite` **v2.2.0** 時点。詳細は同ディレクトリの
+`SKILL.md` の凝縮版。記述は `@geolonia/maps-suite` **v2.2.3** 時点。詳細は同ディレクトリの
 `references/` を参照する。
 
 **常に最新版を使う。** インストール済みの版がここより新しい場合は、この文書ではなく
@@ -8,9 +8,9 @@
 
 ## 要点
 
-- 移行先は `@geolonia/maps-suite`（`npm install @geolonia/maps-suite maplibre-gl`）。
+- 移行先は `@geolonia/maps-suite`（`npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"`）。
   Google Maps 互換クラスを `geolonia.maps.*` として提供する。ESM 専用で、`maplibre-gl` は
-  v6.11.2 以上の v6 系が必要。worker は同梱されているので設定は要らない。
+  maps-suite が完全一致で固定した版（v2.2.3 では 6.23.1）が必要。worker は同梱されているので設定は要らない。
 - CSS はエントリポイントで `import 'maplibre-gl/dist/maplibre-gl.css'` と `import '@geolonia/maps-core/css'` の 2 つを読み込む。
 - script タグで Google Maps を読み込んでいるページは、CDN の `maps-suite/v2`（`<script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY">`）に移し、`const { geolonia } = GeoloniaMapsSuite;` で使う。CSS と worker は同梱。`callback=` は無いので、`async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。
 - `@vis.gl/react-google-maps` などの React のラッパーには `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（`center` は `[lng, lat]`、`<Marker lat lng>`）。
@@ -54,6 +54,7 @@
   渡さない（存在しないフィールド）。既定 UI を消すなら `disableDefaultUI: true` で一括指定する。
   `gestureHandling` / `minZoom` / `maxZoom` は使える。
 - `require()` で読み込まない（ESM 専用）。`maplibregl.setWorkerUrl()` も書かない（worker は同梱）。
+- `maplibre-gl` を版を書かずに入れない。`maplibre-gl` の最新版が maps-suite の固定の版より新しくなると `ERESOLVE` で止まる。`--legacy-peer-deps` や `--force` で固定を外さない（worker と版が食い違い、地図が読み込まれない）。
 - `Geocoder` に `location`（逆ジオコーディング）や `placeId` を渡さない。`INVALID_REQUEST` で reject される。
   CSP のあるページでは `https://japanese-addresses-v2.geoloniamaps.com` を `connect-src` に足す。
 - `center` / `zoom` の指定漏れを放置しない。既定値は `{ lat: 0, lng: 0 }` / `zoom: 0`（全球）。
