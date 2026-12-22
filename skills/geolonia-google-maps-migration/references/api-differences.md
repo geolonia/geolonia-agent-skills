@@ -19,6 +19,14 @@ npm install @geolonia/maps-suite maplibre-gl
 - MapLibre の worker はパッケージに同梱されていて、最初の `Map` を作る前に自動で設定される。
   `maplibregl.setWorkerUrl()` を書く必要は無い。worker は Blob URL から動くので、
   Content-Security-Policy を設定しているページでは `worker-src blob:` を許可する。
+- CSS は、アプリのエントリポイントで次の 2 つを読み込む。`maplibre-gl` の CSS は maps-suite も中で `import` しているので、CSS の `import` を扱えるバンドラなら書かなくても入るが、何を読み込んでいるかが分かるように自分でも書いておく（同じモジュールなので二重には読み込まれない）。`@geolonia/maps-core/css`（maps-suite の依存の `@geolonia/maps-core` の CSS）は maps-suite が読み込まないので必ず書く。これが無いと、読み込み中の表示やエラーの表示などに見た目が付かない。
+
+  ```js
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  import '@geolonia/maps-core/css';
+  ```
+
+  `@geolonia/maps-core` は maps-suite の依存として入る。依存を巻き上げない pnpm などで `@geolonia/maps-core/css` が解決できない場合は、`@geolonia/maps-core` も直接インストールする（版は `npm ls @geolonia/maps-core` で maps-suite が使っている版に合わせる）。
 - 同梱の worker は maps-suite のビルドに使った `maplibre-gl` の版のもの。別の版の
   `maplibre-gl` を入れていると、両方の版を示す警告がコンソールに出る。地図の表示が
   おかしい場合は、警告が示す版の `maplibre-gl` を入れる。
@@ -223,3 +231,34 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 `e.latLng` は `LatLng` インスタンス（`.lat()`/`.lng()`）。図形クラスの `click` も同じ形で、
 加えて元の DOM イベントが `e.domEvent` に入る。図形の上をクリックしたときは地図の `click` は
 発火しない。`map.data` のフィーチャは `click` を発火しない。
+
+## script タグで読み込んでいる場合
+
+`<script src="https://maps.googleapis.com/maps/api/js?key=...">` で読み込んでいるページは、CDN の `maps-suite/v2` に置き換える。npm 版と同じクラスが、グローバル変数 `GeoloniaMapsSuite` の `geolonia.maps.*` から使える。
+
+```html
+<!-- Before（Google Maps） -->
+<script>
+  function initMap() {
+    const position = { lat: 35.681236, lng: 139.767125 };
+    const map = new google.maps.Map(document.getElementById('map'), { center: position, zoom: 15 });
+    new google.maps.Marker({ position, map, title: '東京駅' });
+  }
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=GOOGLE-API-KEY&callback=initMap" async defer></script>
+
+<!-- After（maps-suite の CDN） -->
+<script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY"></script>
+<script>
+  const { geolonia } = GeoloniaMapsSuite;
+  const position = { lat: 35.681236, lng: 139.767125 };
+  const map = new geolonia.maps.Map(document.getElementById('map'), { center: position, zoom: 15 });
+  new geolonia.maps.Marker({ position, map, title: '東京駅' });
+</script>
+```
+
+- API キーは `<script>` の URL の `key` で渡す（Google Maps と同じパラメータ名）。`MapOptions` の `apiKey` で渡してもよい。
+- `callback=initMap` の仕組みは無い。`<script>` に `async` / `defer` を付けずに読み込み、後に続く `<script>` で地図を作る。`async` / `defer` を残すと、後に続くインラインの `<script>` が動く時点で `GeoloniaMapsSuite` がまだ無いことがある。
+- MapLibre の CSS と worker は同梱されているので、`<link>` も `setWorkerUrl()` も要らない。
+- `google.maps.X` は `geolonia.maps.X` に置き換える。クラスとメソッドの違いは、このページのほかの節と [`known-gaps.md`](known-gaps.md) がそのまま当てはまる。
+- この節の動作は、記述の時点で `cdn.geolonia.com/maps-suite/v2/maps-suite.js` が配信していたものを、`localhost` で `YOUR-API-KEY` を使って確かめた。
