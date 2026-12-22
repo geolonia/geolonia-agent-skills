@@ -1,4 +1,4 @@
-# 既知のギャップ（@geolonia/maps-suite v2.2.0 時点）
+# 既知のギャップ（@geolonia/maps-suite v2.2.3 時点）
 
 **この一覧はインストール済みの版より古いことがある。** 「無い」と書かれている機能を
 回避策で書く前に、必ず `node_modules/@geolonia/maps-suite/dist/npm/index.d.ts` を

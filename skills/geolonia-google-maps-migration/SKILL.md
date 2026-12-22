@@ -18,18 +18,18 @@ description: >
 MapLibre GL JS ベースのライブラリ。既存の Google Maps 実装を「限りなくコードの変更なしで」
 Geolonia Maps に移行することを目的としている。
 
-**このスキルの記述は `@geolonia/maps-suite` v2.2.0 時点のもの。**
+**このスキルの記述は `@geolonia/maps-suite` v2.2.3 時点のもの。**
 
 **常に最新版を使うこと。** 互換の範囲はリリースごとに広がるため、古い版を指定すると、
 いまは公式 API がある機能に対して不要な回避策を書くことになる。バージョンを固定する
-理由が無いかぎり、インストールでは版を指定しない（`npm install @geolonia/maps-suite`）。
+理由が無いかぎり、インストールでは maps-suite の版を指定しない（`maplibre-gl` は maps-suite が固定した版を指定する。コマンドは「移行手順」の 2）。
 
 インストールした版がこのスキルの記述より新しい場合は、**このスキルではなくインストール
 済みパッケージの型定義（`node_modules/@geolonia/maps-suite/dist/npm/index.d.ts`）を正とする。**
 「無い」と書かれている機能が実際には追加されていることがある。回避策を書く前に、まず
 その名前で型定義を検索する。
 
-v2.2.0 時点で使える主なものは次のとおり。
+v2.2.3 時点で使える主なものは次のとおり。
 
 - 図形クラス（`Polyline` / `Polygon` / `Rectangle` / `Circle`）。`click` イベントと
   `zIndex` にも対応
@@ -75,10 +75,11 @@ v2.2.0 時点で使える主なものは次のとおり。
    見つかった場合は先に回避策を確認しておく。`Geocoder` は日本の住所を引く用途なら
    そのまま使えるが、逆ジオコーディング（`location` 指定）や日本以外の住所には使えない
    （[`references/known-gaps.md`](references/known-gaps.md)）。
-2. **インストール**: `npm install @geolonia/maps-suite maplibre-gl`
-   （`maplibre-gl` は peer dependency）。**版は指定せず最新を入れる。**
+2. **インストール**: `npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"`
+   （`maplibre-gl` は peer dependency で、maps-suite が同梱する worker と同じ版に完全一致で固定されている。v2.2.3 では 6.23.1）。
+   **maps-suite の版は指定せず最新を入れる。** `maplibre-gl` の版を書かずに入れると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まるので、固定の版を `npm view` で取り出して指定する。理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。版ごとに `maplibre-gl` の固定の版が違うため。固定する版は v2.2.3 以降にする。v2.2.2 以前は peer が `^6.11.2` の範囲指定で、この手順では同梱の worker（6.11.2）と違う `maplibre-gl` が入る。
    入った版は `npm ls @geolonia/maps-suite maplibre-gl` で確認しておく。パッケージは
-   **ESM 専用**（`require()` では読めない）で、`maplibre-gl` は v6.11.2 以上の v6 系が必要。worker は
+   **ESM 専用**（`require()` では読めない）。worker は
    パッケージに同梱されるので `setWorkerUrl()` 等の設定は要らない。CSS は、エントリポイントで
    `import 'maplibre-gl/dist/maplibre-gl.css'` と `import '@geolonia/maps-core/css'` の 2 つを読み込む
    （[`references/api-differences.md`](references/api-differences.md)）。
@@ -142,7 +143,7 @@ v2.2.0 時点で使える主なものは次のとおり。
 - 共有のデモ用 Geolonia API キーは無い。実キーが必要な場面とプレースホルダーで
   十分な場面を区別すると、キー発行待ちで作業を止めずに済む。
 
-## 既知のギャップ（v2.2.0 時点）
+## 既知のギャップ（v2.2.3 時点）
 
 詳細と回避策は [`references/known-gaps.md`](references/known-gaps.md)。
 **より新しい版を使っている場合は、ここに「無い」と書かれていても型定義を先に確認すること。**
