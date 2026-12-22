@@ -8,7 +8,7 @@
 
 - `GeoloniaMap` は `maplibregl.Map` を継承している。移行は `new maplibregl.Map(...)` を `new GeoloniaMap(...)` に置き換え、スタイルを Geolonia のものにして `apiKey` を渡すこと。`addSource`、`addLayer`、`Marker`、`Popup`、イベント、式はそのまま動く。
 - Geolonia のスタイルやタイルを素の `maplibregl.Map` から読み込む使い方はサポートの対象外。スタイルの URL だけを差し替えて済ませない。
-- npm の `maplibre-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core`）。`maplibre-gl` は v6 系か 5.24.1 以降の v5 系が要る。v6 系では `setWorkerUrl()` が要る。ESM 専用。
+- npm の `maplibre-gl` は `@geolonia/maps-core` に移す（`npm install @geolonia/maps-core maplibre-gl@6`）。`maplibre-gl` は v6 系か 5.24.1 以降の v5 系が要り、古い版が入っていると maps-core だけを入れようとしても peer dependency の衝突で失敗する。v6 系では `setWorkerUrl()` が要る。ESM 専用。
 - script タグの MapLibre GL JS は CDN の `embed/v6` に移す（`geolonia.Map`）。MapLibre の `<script>` と `<link>` は消す。worker と CSS は同梱。`<script>` には `async` / `defer` / `type="module"` を付けない。
 - `react-map-gl/maplibre` には `@geolonia/maps-react` があるが、API 互換ではない（`center` / `zoom` / `style`、`<Marker lng lat>`）。`maplibre-gl` は v6 系だけ。
 - 出典は Geolonia のスタイルの分が自動で出る。自前のデータの出典はソースの `attribution` に書く。
@@ -19,8 +19,8 @@
 | --- | --- |
 | `new maplibregl.Map({...})` | `new GeoloniaMap({...})`（`import { GeoloniaMap } from '@geolonia/maps-core'`） |
 | `maplibre-gl/dist/maplibre-gl.css` だけ | `maplibre-gl/dist/maplibre-gl.css` と `@geolonia/maps-core/css` |
-| `style: { version: 8, sources: { osm: { type: 'raster', ... } } }` | `style: 'geolonia/basic-v2'` など（`style` は文字列だけ） |
-| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。配信元の API キーは消す |
+| `style: { version: 8, sources: { osm: { type: 'raster', ... } } }` | `style: 'geolonia/basic-v2'` など（`style` は文字列だけ）。同じオブジェクトにあった自前のソースとレイヤーは `load` の後に足し直す |
+| `style: 'https://tiles.openfreemap.org/...'`、`api.maptiler.com`、`demotiles.maplibre.org` | `style: 'geolonia/basic-v2'` など。配信元の API キーは、ほかに使うソースが無ければ消す |
 | ソースの `attribution: '© OpenStreetMap contributors'`（置き換えたベースマップの分） | 消す（Geolonia のスタイルの出典は自動で出る） |
 | `attributionControl: { customAttribution: '...' }` | 自前のデータのソースの `attribution` に書く |
 | `source: 'openmaptiles'` | 移行先のスタイルのソース ID（`geolonia/basic-v2` では `geolonia`） |
@@ -32,7 +32,7 @@
 ## Do not（やってはいけない）
 
 - 素の `maplibregl.Map` に Geolonia のスタイルの URL（`https://cdn.geolonia.com/style/...`）や Geolonia のタイルの URL を渡すコードを提案しない。サポートの対象外で、動作も保証されない。`GeoloniaMap`（CDN では `geolonia.Map`）を使う。
-- `GeoloniaMap` の `style` にオブジェクトを渡さない（例外になる）。OpenStreetMap のラスタータイルなどを書いたスタイルのオブジェクトは、丸ごと Geolonia のスタイル名に置き換える。
+- `GeoloniaMap` の `style` にオブジェクトを渡さない（例外になる）。OpenStreetMap のラスタータイルなどを書いたスタイルのオブジェクトは Geolonia のスタイル名に置き換え、同じオブジェクトにあった自前のソースとレイヤーは `load` の後に `addSource` / `addLayer` で足し直す。
 - API キーを渡さないのに `style` を省略しない（既定の Geolonia のスタイルになり、例外になる）。
 - Geolonia のスタイルの出典を自分で書き足したり、出典のコントロールを消したり隠したりしない。`attributionControl` のオプションは `GeoloniaMap` では使われない。
 - `maplibre-gl` v6 系の npm 版を `setWorkerUrl()` を書かずに使わない。エラーも出ないまま地図が表示されなくなる。

@@ -8,8 +8,8 @@
 
 | 移行元 | 見分け方 | 扱い |
 | --- | --- | --- |
-| OpenStreetMap のラスタータイル | `style` のオブジェクトに `type: 'raster'` と `tile.openstreetmap.org` などのタイル URL | スタイルのオブジェクトを丸ごと `style: 'geolonia/basic-v2'` などに置き換える。`GeoloniaMap` の `style` はオブジェクトを受け付けない |
-| ほかの配信元の style.json（OpenFreeMap、MapTiler、tile.openstreetmap.jp など） | `style` に配信元の URL。MapTiler などは URL に配信元の API キーが入っている | URL を Geolonia のスタイル名に置き換える。配信元の API キーは環境変数や設定ファイルからも消す |
+| OpenStreetMap のラスタータイル | `style` のオブジェクトに `type: 'raster'` と `tile.openstreetmap.org` などのタイル URL | スタイルのオブジェクトを `style: 'geolonia/basic-v2'` などに置き換える。`GeoloniaMap` の `style` はオブジェクトを受け付けない。自前のソースとレイヤー（GeoJSON など）も同じオブジェクトに書いていた場合は、ベースマップのソースとレイヤーだけを外し、自前のものは `map.on('load', ...)` の中で `addSource` / `addLayer` で足し直す（オブジェクトごと置き換えると自前のものも消える） |
+| ほかの配信元の style.json（OpenFreeMap、MapTiler、tile.openstreetmap.jp など） | `style` に配信元の URL。MapTiler などは URL に配信元の API キーが入っている | URL を Geolonia のスタイル名に置き換える。配信元の API キーは、ほかに使うソース（同じ配信元のタイルを重ねている場合など）が無ければ、環境変数や設定ファイルからも消す |
 | MapLibre のデモ用タイル | `https://demotiles.maplibre.org/style.json` | Geolonia のスタイル名に置き換える。デモ用タイルは世界の国境程度しか描かれていない |
 | 自前で作ったスタイルのオブジェクト | `style` に `{ version: 8, ... }` を直接書き、自前のデータのソースだけを持つ | ベースマップが要らないなら、style.json として配信して URL を渡すか、有効なスタイルの URL で地図を作ってから `map.setStyle(obj)` で渡す。ベースマップが要るなら、Geolonia のスタイルで地図を作り、`load` の後に自前のソースとレイヤーを `addSource` / `addLayer` で足す |
 

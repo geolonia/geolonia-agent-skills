@@ -7,9 +7,8 @@
 ## インストールと import
 
 ```sh
-npm install @geolonia/maps-core
-# maplibre-gl が 5.24.1 より古い場合は、あわせて上げる
-npm install maplibre-gl@6
+# maplibre-gl を同じコマンドで v6 系にする（5.24.1 より古い版が入っていると、maps-core だけでは peer dependency の衝突で失敗する）
+npm install @geolonia/maps-core maplibre-gl@6
 ```
 
 ```js
@@ -62,7 +61,7 @@ new maplibregl.Marker().setLngLat([139.7671, 35.6812]).setPopup(new maplibregl.P
 
 ## 古い MapLibre GL JS から上げる場合
 
-移行元の `maplibre-gl` が 5.24.1 より古い場合は、`@geolonia/maps-core` を入れる前に上げる。MapLibre の各版で破壊的変更があったので、[CHANGELOG](https://github.com/maplibre/maplibre-gl-js/blob/main/CHANGELOG.md) と [v5 から v6 への移行ガイド](https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/)を読む。移行のコードでよく引っかかるのは次の点（どれも v6.21.0 で確かめてある現在の挙動）。
+移行元の `maplibre-gl` が 5.24.1 より古い場合は、`@geolonia/maps-core` と同時に上げる（上の「インストールと import」のコマンド）。MapLibre の各版で破壊的変更があったので、[CHANGELOG](https://github.com/maplibre/maplibre-gl-js/blob/main/CHANGELOG.md) と [v5 から v6 への移行ガイド](https://maplibre.org/maplibre-gl-js/docs/guides/v5-to-v6-migration-guide/)を読む。移行のコードでよく引っかかるのは次の点（どれも v6.21.0 で確かめてある現在の挙動）。
 
 - v6 には default export が無い。`import maplibregl from 'maplibre-gl'` ではなく、`import * as maplibregl from 'maplibre-gl'` か名前付きで import する。
 - `map.on()` は地図ではなく `Subscription` を返す。`map.on('load', a).on('click', b)` のようなチェーンは、1 行ずつに分ける。

@@ -43,7 +43,7 @@ Mapbox GL JS から Geolonia Maps への移行を支援します。MapLibre GL J
 
 ### geolonia-maplibre-migration
 
-MapLibre GL JS で書かれたコードを Geolonia Maps へ移行するのを支援します。`@geolonia/maps-core` の `GeoloniaMap` は `maplibregl.Map` を継承しているので、地図を作るクラスとスタイルを置き換えれば、ほかのコードはそのまま動きます。Geolonia のスタイルを素の `maplibregl.Map` に渡す使い方はサポートの対象外なので、このスキルはクラスの置き換えを本線にします。
+MapLibre GL JS で書かれたコードを Geolonia Maps へ移行するのを支援します。`@geolonia/maps-core` の `GeoloniaMap` は `maplibregl.Map` を継承しているので、地図を作るクラスとスタイルを置き換えれば、ほかのコードはおおむねそのまま動きます（`maplibre-gl` を v6 系に上げる場合は、`import maplibregl from 'maplibre-gl'` を `import * as maplibregl from 'maplibre-gl'` に書き換えるなど、v6 の変更への対応も要ります）。Geolonia のスタイルを素の `maplibregl.Map` に渡す使い方はサポートの対象外なので、このスキルはクラスの置き換えを本線にします。
 
 - **移行先**: npm の `maplibre-gl` は `@geolonia/maps-core`、script タグの MapLibre GL JS は CDN の `embed/v6`、`react-map-gl/maplibre` は `@geolonia/maps-react`（API 互換ではない）
 - **置き換えるもの**: OpenStreetMap のラスタータイルやほかの配信元のスタイル、自分で書いていた出典、ベースマップのソースとレイヤーの ID、API キー、worker の設定
