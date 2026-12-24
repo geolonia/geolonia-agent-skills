@@ -26,6 +26,7 @@
   文字入りマーカーを作る / `easeTo` に手でまとめる）を新規コードに書かない。**
 - `zoom` / `minZoom` / `maxZoom` / `getZoom()` / `setZoom()` は Google Maps と同じ数え方。値を足し引きせずに移す。
   土台の MapLibre GL JS（`map.getGeoloniaMap()`、レイヤーの `minzoom` / `maxzoom`、式の `["zoom"]`）では 1 小さい値になる。
+  引いて 0 以下になるレイヤーの `minzoom` / `maxzoom` は書かない（代わりの書き方は `references/api-differences.md`）。
 - 土台に降りるときは公開 API を使う（`map.getGeoloniaMap()` / `marker.getMapLibreMarker()` /
   `map.whenReady()`）。
 

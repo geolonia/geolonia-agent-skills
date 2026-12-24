@@ -133,6 +133,11 @@ map.whenReady().then(() => {
 });
 ```
 
+レイヤーの `minzoom` / `maxzoom` に書けるのは 0 から 24 まで。Google Maps の値が 1 以下のときは、1 を引くと 0 以下になるので、次のようにする。
+
+- `minzoom`: 省く。負の値を書くとスタイルの検証でエラーになり、レイヤーが追加されない。
+- `maxzoom`: 書かずに、`map.addListener('zoom_changed', ...)` の中で `map.getZoom()` を見て、`setLayoutProperty(id, 'visibility', ...)` で表示を切り替える（追加した直後にも 1 回呼ぶ）。負の値は `minzoom` と同じくエラーになり、`0` は指定なしと同じ扱いで、どのズームでも表示される。
+
 ### maps-suite の v2 から上げる場合
 
 v2 は値を変換せずに MapLibre GL JS へ渡していたので、同じ `zoom` でも Google Maps より 1 段拡大された範囲が表示されていた。v3 に上げると、同じ値で表示される範囲が縦横とも 2 倍に広がる。npm で v3 を入れるか、`<script>` の URL を `maps-suite/v2/` から `maps-suite/v3/` に変えるまでは変わらない。コードの状態に合わせて直す。

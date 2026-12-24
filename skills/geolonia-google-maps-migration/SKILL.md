@@ -140,7 +140,7 @@ v3.0.0 時点で使える主なものは次のとおり。
   保証されない。カメラ操作は maps-suite の API を使う。
 - 土台の MapLibre GL JS はズームの数え方が違い、同じ範囲を表す値が 1 小さい。
   `getGeoloniaMap()` で足すレイヤーの `minzoom` / `maxzoom` や式の `["zoom"]`、自作の style.json には、
-  Google Maps の値から 1 を引いた値を書く（[`references/api-differences.md`](references/api-differences.md) の「ズームレベルの数え方」）。
+  Google Maps の値から 1 を引いた値を書く。引いて 0 以下になる `minzoom` / `maxzoom` は書かない（[`references/api-differences.md`](references/api-differences.md) の「ズームレベルの数え方」）。
 - maps-suite の v2 から上げるときは、既存の `zoom` の値の見直しが要る（同じ節）。
 - ライブラリ由来のバグか疑わしい挙動に遭遇したら、アプリのコードから切り離した最小の
   再現用ページ（`@geolonia/maps-suite` を import する 1 ファイルを esbuild や Vite でバンドルし、
