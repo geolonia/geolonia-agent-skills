@@ -18,7 +18,7 @@ description: >
 MapLibre GL JS ベースのライブラリ。既存の Google Maps 実装を「限りなくコードの変更なしで」
 Geolonia Maps に移行することを目的としている。
 
-**このスキルの記述は `@geolonia/maps-suite` v2.2.3 時点のもの。**
+**このスキルの記述は `@geolonia/maps-suite` v3.0.0 時点のもの。**
 
 **常に最新版を使うこと。** 互換の範囲はリリースごとに広がるため、古い版を指定すると、
 いまは公式 API がある機能に対して不要な回避策を書くことになる。バージョンを固定する
@@ -29,7 +29,7 @@ Geolonia Maps に移行することを目的としている。
 「無い」と書かれている機能が実際には追加されていることがある。回避策を書く前に、まず
 その名前で型定義を検索する。
 
-v2.2.3 時点で使える主なものは次のとおり。
+v3.0.0 時点で使える主なものは次のとおり。
 
 - 図形クラス（`Polyline` / `Polygon` / `Rectangle` / `Circle`）。`click` イベントと
   `zIndex` にも対応
@@ -38,6 +38,7 @@ v2.2.3 時点で使える主なものは次のとおり。
 - カメラ操作（`moveCamera` / `setHeading` / `setTilt`）。`panTo()` + `setZoom()` も正しく動く
 - GeoJSON レイヤー（`map.data`。`google.maps.Data` に相当）
 - `MapOptions` の `gestureHandling` / `minZoom` / `maxZoom`
+- Google Maps と同じ数え方のズームレベル（同じ `zoom` なら同じ範囲が表示される）
 - `InfoWindow.open({ map, anchor })`（Google Maps と同じオプションオブジェクト形式）
 - 日本の住所から位置を求める `Geocoder`（`geocoder.geocode({ address })`）
 - 土台へアクセスする公開 API（`map.getGeoloniaMap()` / `map.whenReady()` /
@@ -52,8 +53,8 @@ v2.2.3 時点で使える主なものは次のとおり。
 | 移行元のコード | 移行先 |
 | --- | --- |
 | npm でバンドルしている（`@googlemaps/js-api-loader` など） | npm の `@geolonia/maps-suite`。このスキルの本線 |
-| `<script src="https://maps.googleapis.com/maps/api/js?...">` で読み込んでいる | CDN の `maps-suite/v2`（`GeoloniaMapsSuite.geolonia.maps.*`）。差分は [`references/api-differences.md`](references/api-differences.md) の「script タグで読み込んでいる場合」 |
-| `@vis.gl/react-google-maps` などの React のラッパーを使っている | `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（たとえば `<Map>` の `center` は `{ lat, lng }` ではなく `[lng, lat]` の配列で、`<Marker>` の座標は `lat` / `lng` の props）。対応表はこのスキルの範囲外なので、パッケージの README を読んで書き換える。`maplibre-gl` は v6 系だけに対応し、多くのバンドラでは `setWorkerUrl()` の設定が要る（[`geolonia-mapbox-migration`](../geolonia-mapbox-migration/references/api-differences.md) の「worker の設定」） |
+| `<script src="https://maps.googleapis.com/maps/api/js?...">` で読み込んでいる | CDN の `maps-suite/v3`（`GeoloniaMapsSuite.geolonia.maps.*`）。差分は [`references/api-differences.md`](references/api-differences.md) の「script タグで読み込んでいる場合」 |
+| `@vis.gl/react-google-maps` などの React のラッパーを使っている | `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（たとえば `<Map>` の `center` は `{ lat, lng }` ではなく `[lng, lat]` の配列で、`<Marker>` の座標は `lat` / `lng` の props。`zoom` は MapLibre GL JS の数え方なので、Google Maps の値から 1 を引く）。対応表はこのスキルの範囲外なので、パッケージの README を読んで書き換える。`maplibre-gl` は v6 系だけに対応し、多くのバンドラでは `setWorkerUrl()` の設定が要る（[`geolonia-mapbox-migration`](../geolonia-mapbox-migration/references/api-differences.md) の「worker の設定」） |
 
 ## いつ使うか（When to Use This Skill）
 
@@ -76,8 +77,8 @@ v2.2.3 時点で使える主なものは次のとおり。
    そのまま使えるが、逆ジオコーディング（`location` 指定）や日本以外の住所には使えない
    （[`references/known-gaps.md`](references/known-gaps.md)）。
 2. **インストール**: `npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"`
-   （`maplibre-gl` は peer dependency で、maps-suite が同梱する worker と同じ版に完全一致で固定されている。v2.2.3 では 6.23.1）。
-   **maps-suite の版は指定せず最新を入れる。** `maplibre-gl` の版を書かずに入れると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まるので、固定の版を `npm view` で取り出して指定する。理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。版ごとに `maplibre-gl` の固定の版が違うため。固定する版は v2.2.3 以降にする。v2.2.2 以前は peer が `^6.11.2` の範囲指定で、この手順では同梱の worker（6.11.2）と違う `maplibre-gl` が入る。
+   （`maplibre-gl` は peer dependency で、maps-suite が同梱する worker と同じ版に完全一致で固定されている。v3.0.0 では 6.23.1）。
+   **maps-suite の版は指定せず最新を入れる。** `maplibre-gl` の版を書かずに入れると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まるので、固定の版を `npm view` で取り出して指定する。理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@3.0.0 "maplibre-gl@$(npm view @geolonia/maps-suite@3.0.0 peerDependencies.maplibre-gl)"`）。版ごとに `maplibre-gl` の固定の版が違うため。固定する版は v3.0.0 以降にする。v2 はズームの数え方が違い、Google Maps の `zoom` をそのまま渡すと 1 段拡大された範囲が表示される。
    入った版は `npm ls @geolonia/maps-suite maplibre-gl` で確認しておく。パッケージは
    **ESM 専用**（`require()` では読めない）。worker は
    パッケージに同梱されるので `setWorkerUrl()` 等の設定は要らない。CSS は、エントリポイントで
@@ -89,9 +90,9 @@ v2.2.3 時点で使える主なものは次のとおり。
    `import { geolonia } from '@geolonia/maps-suite'` に置き換える
    （[`references/api-differences.md`](references/api-differences.md)）。
 5. **地図の初期化**: `new geolonia.maps.Map(el, { center, zoom, style, apiKey })`。
-   `gestureHandling`/`minZoom`/`maxZoom` はそのまま渡せる。`mapTypeId` 等は削除し、
+   `zoom`/`minZoom`/`maxZoom` は Google Maps の値をそのまま渡す（足し引きしない）。`gestureHandling` もそのまま渡せる。`mapTypeId` 等は削除し、
    既定コントロールを消したい場合は `disableDefaultUI: true` にまとめる。
-   **`center`/`zoom` を省略すると `[0, 0]`/`z0` の全球表示**、**3D 建物は既定 ON**
+   **`center`/`zoom` を省略すると `[0, 0]`/`z1` の全球表示**、**3D 建物は既定 ON**
    （切るなら `threeDimensional: false`）という既定値に注意（[`references/api-differences.md`](references/api-differences.md)）。
 6. **マーカー・ポップアップ・クラスタリング**: `geolonia.maps.Marker`/`MarkerClusterer`
    はほぼそのまま移植できる。`label` / `zIndex` も同じ書き方で使える。
@@ -137,13 +138,17 @@ v2.2.3 時点で使える主なものは次のとおり。
   「MapLibre 固有の表現」に限られる。
   なお `getGeoloniaMap()` 経由で center / zoom / tilt / heading を直接変更した場合の動作は
   保証されない。カメラ操作は maps-suite の API を使う。
+- 土台の MapLibre GL JS はズームの数え方が違い、同じ範囲を表す値が 1 小さい。
+  `getGeoloniaMap()` で足すレイヤーの `minzoom` / `maxzoom` や式の `["zoom"]`、自作の style.json には、
+  Google Maps の値から 1 を引いた値を書く。引いて 0 以下になる `minzoom` / `maxzoom` は書かない（[`references/api-differences.md`](references/api-differences.md) の「ズームレベルの数え方」）。
+- maps-suite の v2 から上げるときは、既存の `zoom` の値の見直しが要る（同じ節）。
 - ライブラリ由来のバグか疑わしい挙動に遭遇したら、アプリのコードから切り離した最小の
   再現用ページ（`@geolonia/maps-suite` を import する 1 ファイルを esbuild や Vite でバンドルし、
   簡単な HTTP サーバーで開く）を先に書いて確認する方が早い。
 - 共有のデモ用 Geolonia API キーは無い。実キーが必要な場面とプレースホルダーで
   十分な場面を区別すると、キー発行待ちで作業を止めずに済む。
 
-## 既知のギャップ（v2.2.3 時点）
+## 既知のギャップ（v3.0.0 時点）
 
 詳細と回避策は [`references/known-gaps.md`](references/known-gaps.md)。
 **より新しい版を使っている場合は、ここに「無い」と書かれていても型定義を先に確認すること。**

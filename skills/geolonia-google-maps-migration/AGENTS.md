@@ -1,6 +1,6 @@
 # Geolonia Google Maps 移行 クイックリファレンス（エージェント向け）
 
-`SKILL.md` の凝縮版。記述は `@geolonia/maps-suite` **v2.2.3** 時点。詳細は同ディレクトリの
+`SKILL.md` の凝縮版。記述は `@geolonia/maps-suite` **v3.0.0** 時点。詳細は同ディレクトリの
 `references/` を参照する。
 
 **常に最新版を使う。** インストール済みの版がここより新しい場合は、この文書ではなく
@@ -10,10 +10,10 @@
 
 - 移行先は `@geolonia/maps-suite`（`npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"`）。
   Google Maps 互換クラスを `geolonia.maps.*` として提供する。ESM 専用で、`maplibre-gl` は
-  maps-suite が完全一致で固定した版（v2.2.3 では 6.23.1）が必要。worker は同梱されているので設定は要らない。
+  maps-suite が完全一致で固定した版（v3.0.0 では 6.23.1）が必要。worker は同梱されているので設定は要らない。
 - CSS はエントリポイントで `import 'maplibre-gl/dist/maplibre-gl.css'` と `import '@geolonia/maps-core/css'` の 2 つを読み込む。
-- script タグで Google Maps を読み込んでいるページは、CDN の `maps-suite/v2`（`<script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY">`）に移し、`const { geolonia } = GeoloniaMapsSuite;` で使う。CSS と worker は同梱。`callback=` は無いので、`async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。
-- `@vis.gl/react-google-maps` などの React のラッパーには `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（`center` は `[lng, lat]`、`<Marker lat lng>`）。
+- script タグで Google Maps を読み込んでいるページは、CDN の `maps-suite/v3`（`<script src="https://cdn.geolonia.com/maps-suite/v3/maps-suite.js?key=YOUR-API-KEY">`）に移し、`const { geolonia } = GeoloniaMapsSuite;` で使う。CSS と worker は同梱。`callback=` は無いので、`async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。
+- `@vis.gl/react-google-maps` などの React のラッパーには `@geolonia/maps-react` があるが、Google Maps 互換の API ではない（`center` は `[lng, lat]`、`<Marker lat lng>`、`zoom` は MapLibre GL JS の数え方で Google Maps の値より 1 小さい）。
 - ローダーは `import { geolonia } from '@geolonia/maps-suite'`。
   `geolonia.maps.importLibrary()` も使えるが、`geolonia.maps.*` を直接参照する方が
   書き分けが要らず簡単。
@@ -24,6 +24,9 @@
   カメラ操作・GeoJSON（`map.data`）はすべて公式 API がある。
   **古い回避策（自前レイヤーで線を引く・クリックを取る / SVG data URI で丸マーカーや
   文字入りマーカーを作る / `easeTo` に手でまとめる）を新規コードに書かない。**
+- `zoom` / `minZoom` / `maxZoom` / `getZoom()` / `setZoom()` は Google Maps と同じ数え方。値を足し引きせずに移す。
+  土台の MapLibre GL JS（`map.getGeoloniaMap()`、レイヤーの `minzoom` / `maxzoom`、式の `["zoom"]`）では 1 小さい値になる。
+  引いて 0 以下になるレイヤーの `minzoom` / `maxzoom` は書かない（代わりの書き方は `references/api-differences.md`）。
 - 土台に降りるときは公開 API を使う（`map.getGeoloniaMap()` / `marker.getMapLibreMarker()` /
   `map.whenReady()`）。
 
@@ -57,8 +60,9 @@
 - `maplibre-gl` を版を書かずに入れない。`maplibre-gl` の最新版が maps-suite の固定の版より新しくなると `ERESOLVE` で止まる。`--legacy-peer-deps` や `--force` で固定を外さない（worker と版が食い違い、地図が読み込まれないことがある）。
 - `Geocoder` に `location`（逆ジオコーディング）や `placeId` を渡さない。`INVALID_REQUEST` で reject される。
   CSP のあるページでは `https://japanese-addresses-v2.geoloniamaps.com` を `connect-src` に足す。
-- `center` / `zoom` の指定漏れを放置しない。既定値は `{ lat: 0, lng: 0 }` / `zoom: 0`（全球）。
+- `center` / `zoom` の指定漏れを放置しない。既定値は `{ lat: 0, lng: 0 }` / `zoom: 1`（全球）。
   Google Maps と違い、省略してもエラーにならず静かに全球表示になる。
+- maps-suite の `zoom` に MapLibre GL JS 向けの補正（`zoom - 1`）を書かない。maps-suite が変換する。v2 で動いていたコードを上げるときだけ値を見直す（`references/api-differences.md` の「ズームレベルの数え方」）。
 - 平面表示前提の UI で `threeDimensional` を省略しない。既定で 3D 建物が **ON**。
 - `panTo()` と `setZoom()` の間に `await` や `setTimeout` を挟まない。同じ同期処理の中で
   続けて呼べば 1 回のカメラ操作にまとまるが、間が空くとパンが中断される。まとめたいときは

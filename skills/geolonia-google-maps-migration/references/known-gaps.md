@@ -1,4 +1,4 @@
-# 既知のギャップ（@geolonia/maps-suite v2.2.3 時点）
+# 既知のギャップ（@geolonia/maps-suite v3.0.0 時点）
 
 **この一覧はインストール済みの版より古いことがある。** 「無い」と書かれている機能を
 回避策で書く前に、必ず `node_modules/@geolonia/maps-suite/dist/npm/index.d.ts` を
@@ -31,7 +31,7 @@ SVG data URI で単純な記号を作る、`easeTo` に手でまとめる、と�
 | 日本の住所から位置を求める | `new geolonia.maps.Geocoder().geocode({ address })` |
 | 座標・サイズの値 | `geolonia.maps.Point` / `geolonia.maps.Size`（immutable） |
 | カメラ操作 | `moveCamera()` / `setHeading()` / `setTilt()` / `disableDefaultUI` |
-| ジェスチャー・ズーム範囲 | `MapOptions` の `gestureHandling` / `minZoom` / `maxZoom` |
+| ジェスチャー・ズーム範囲 | `MapOptions` の `gestureHandling` / `minZoom` / `maxZoom`（ズームの数え方は Google Maps と同じ） |
 | `InfoWindow` を開く | `open({ map, anchor })` と `open(map, anchor)` のどちらでもよい |
 | パンとズームの同時指定 | `panTo()` + `setZoom()` を同期的に続けて呼ぶ（下記） |
 | GeoJSON レイヤー | `map.data`（`addGeoJson` / `setStyle` / `toGeoJson`。下記） |
@@ -112,7 +112,8 @@ map.whenReady().then(() => {
 呼ぶと、`addSource()` も `addLayer()` もクリック登録も実行されない。
 
 `map.getGeoloniaMap()` が返す MapLibre インスタンスに渡す座標は、MapLibre の作法通り
-`[lng, lat]` の配列（`{lat, lng}` literal ではない）である点に注意。
+`[lng, lat]` の配列（`{lat, lng}` literal ではない）である点に注意。レイヤーの `minzoom` / `maxzoom` も
+MapLibre の数え方で、Google Maps の値より 1 小さい（[`api-differences.md`](api-differences.md) の「ズームレベルの数え方」）。
 
 図形クラス（`Polyline` / `Polygon` / `Rectangle` / `Circle`）は `click` を発火するので、
 数が少なければ GeoJSON の各フィーチャを図形クラスで描く方法もある（[`shapes.md`](shapes.md)）。
@@ -160,5 +161,5 @@ map.whenReady().then(() => {
 アプリのコードが悪いのか、ライブラリ側の挙動なのか判断がつかない場合は、
 `@geolonia/maps-suite` を import するだけの 1 ファイルを esbuild や Vite でバンドルし、
 単体の HTML から読み込む最小の再現ページを作って、アプリのコードを介さずに再現するかどうかを
-先に確認する（npm パッケージは ESM 専用で、`<script>` で直接読める IIFE バンドルは含まれない。バンドルせずに確かめたい場合は、CDN の `maps-suite/v2` を読み込む HTML でも切り分けられる。[`api-differences.md`](api-differences.md) の「script タグで読み込んでいる場合」）。アプリ側のロジックを疑って延々デバッグするより
+先に確認する（npm パッケージは ESM 専用で、`<script>` で直接読める IIFE バンドルは含まれない。バンドルせずに確かめたい場合は、CDN の `maps-suite/v3` を読み込む HTML でも切り分けられる。[`api-differences.md`](api-differences.md) の「script タグで読み込んでいる場合」）。アプリ側のロジックを疑って延々デバッグするより
 早く原因を切り分けられる。
