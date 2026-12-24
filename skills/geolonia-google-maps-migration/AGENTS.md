@@ -61,7 +61,7 @@
   CSP のあるページでは `https://japanese-addresses-v2.geoloniamaps.com` を `connect-src` に足す。
 - `center` / `zoom` の指定漏れを放置しない。既定値は `{ lat: 0, lng: 0 }` / `zoom: 1`（全球）。
   Google Maps と違い、省略してもエラーにならず静かに全球表示になる。
-- `zoom` に MapLibre GL JS 向けの補正（`zoom - 1`）を書かない。maps-suite が変換する。v2 で動いていたコードを上げるときだけ値を見直す（`references/api-differences.md` の「ズームレベルの数え方」）。
+- maps-suite の `zoom` に MapLibre GL JS 向けの補正（`zoom - 1`）を書かない。maps-suite が変換する。v2 で動いていたコードを上げるときだけ値を見直す（`references/api-differences.md` の「ズームレベルの数え方」）。
 - 平面表示前提の UI で `threeDimensional` を省略しない。既定で 3D 建物が **ON**。
 - `panTo()` と `setZoom()` の間に `await` や `setTimeout` を挟まない。同じ同期処理の中で
   続けて呼べば 1 回のカメラ操作にまとまるが、間が空くとパンが中断される。まとめたいときは

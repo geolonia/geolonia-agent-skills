@@ -126,7 +126,11 @@ Google Maps の `mapTypeId` / `restriction` / コントロール個別指定（`
 
 ```js
 // Google Maps のズームレベル 15 以上でだけ表示するレイヤー
-map.getGeoloniaMap().addLayer({ id: 'details', type: 'line', source: 'details', minzoom: 14 });
+map.whenReady().then(() => {
+  const impl = map.getGeoloniaMap();
+  impl.addSource('details', { type: 'geojson', data: featureCollection });
+  impl.addLayer({ id: 'details', type: 'line', source: 'details', minzoom: 14 });
+});
 ```
 
 ### maps-suite の v2 から上げる場合
