@@ -1,6 +1,6 @@
 # Google Maps と @geolonia/maps-suite の細かい API の違い
 
-記述は `@geolonia/maps-suite` v2.2.3 時点。**常に最新版を使い、インストール済みの版が
+記述は `@geolonia/maps-suite` v3.0.0 時点。**常に最新版を使い、インストール済みの版が
 これより新しい場合は `node_modules/@geolonia/maps-suite/dist/npm/index.d.ts` を正とする。**
 
 見た目は「ほぼ同じ」だが、そのまま移植すると壊れる細部をまとめる。「存在しない機能」は
@@ -12,9 +12,9 @@
 npm install @geolonia/maps-suite "maplibre-gl@$(npm view @geolonia/maps-suite peerDependencies.maplibre-gl)"
 ```
 
-- `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v2.2.3 では `6.23.1`）。worker とメインスレッドがやり取りするクラスの集合は minor 版の間でも変わることがあり、版が違うと地図が読み込まれないことがあるため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
+- `maplibre-gl` は peer dependency で、maps-suite に同梱される worker と同じ版に**完全一致で固定**されている（v3.0.0 では `6.23.1`）。worker とメインスレッドがやり取りするクラスの集合は minor 版の間でも変わることがあり、版が違うと地図が読み込まれないことがあるため。固定の版はリリースごとに変わるので、上のように `npm view` で取り出して指定する。
 - `maplibre-gl` の版を書かずに `npm install @geolonia/maps-suite maplibre-gl` とすると、`maplibre-gl` の最新版が固定の版より新しくなった時点で `ERESOLVE` で止まる。v5 以前など別の版が入っているプロジェクトも、上のコマンドで固定の版に揃う。maps-suite を上げるときも、同じコマンドを実行し直す。
-- 理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@2.2.3 "maplibre-gl@$(npm view @geolonia/maps-suite@2.2.3 peerDependencies.maplibre-gl)"`）。`npm view @geolonia/maps-suite` は最新版の peer を返すので、固定した版の peer と違うと `ERESOLVE` で止まる。固定する版は v2.2.3 以降にする。v2.2.2 以前は peer が `^6.11.2` の範囲指定なので、`npm view` が返す範囲から npm が範囲内の最新版を選び、同梱の worker（6.11.2）と違う版が入る。
+- 理由があって maps-suite の版を固定する場合は、`npm view` にも同じ版を指定する（`npm install @geolonia/maps-suite@3.0.0 "maplibre-gl@$(npm view @geolonia/maps-suite@3.0.0 peerDependencies.maplibre-gl)"`）。`npm view @geolonia/maps-suite` は最新版の peer を返すので、固定した版の peer と違うと `ERESOLVE` で止まる。固定する版は v3.0.0 以降にする。v2 はズームの数え方が違う（下の「ズームレベルの数え方」）。
 - パッケージは **ESM 専用**。`require('@geolonia/maps-suite')` では読めないので、
   `import` で読み込む（CommonJS のコードは移行時に ESM へ書き換える）。
 - MapLibre の worker はパッケージに同梱されていて、最初の `Map` を作る前に自動で設定される。
@@ -93,16 +93,16 @@ const map = new geolonia.maps.Map(document.getElementById('map'), {
 | フィールド | 既定値 | 備考 |
 | ------------------- | ----------------- | ------------------------------------------------------------------------ |
 | `center` | `{ lat: 0, lng: 0 }` | 省略時は「全球」表示になる。Google Maps と違い省略してもエラーにならない |
-| `zoom` | `0` | 同上 |
+| `zoom` | `1` | 同上。数え方は Google Maps と同じ（下の「ズームレベルの数え方」） |
 | `tilt` | `0` | MapLibre の pitch にマッピングされる |
 | `heading` | `0` | MapLibre の bearing にマッピングされる |
 | `style` | maps-core の既定 | Geolonia のスタイル識別子またはスタイル URL |
 | `apiKey` | なし | `<script src="...?key=XXX">` からの自動取得にも対応 |
 | `threeDimensional` | `true` | **3D 建物が既定で有効**。切るなら `false` を明示する |
 | `disableDefaultUI` | `false` | `true` で既定コントロール（ナビ・現在地・全画面・スケール・ロゴ）を一括非表示 |
-| `gestureHandling` | `"auto"` と同じ | `"cooperative"` / `"greedy"` / `"none"` / `"auto"`。`"auto"` と `"cooperative"` は同じ動作で、スクロールできるページでだけ Ctrl/⌘ + スクロールや 2 本指の操作を求める |
-| `minZoom` | MapLibre の既定 | ズームの下限 |
-| `maxZoom` | MapLibre の既定 | ズームの上限 |
+| `gestureHandling` | `"auto"` と同じ | `"cooperative"` / `"greedy"` / `"none"` / `"auto"`。`"cooperative"` は常に Ctrl/⌘ + スクロールや 2 本指の操作を求める。`"auto"` は、ページがスクロールできる場合と地図が iframe の中にある場合に `"cooperative"`、それ以外は `"greedy"` と同じ動作。全画面表示のあいだは `"cooperative"` でも `"greedy"` と同じ動作になる |
+| `minZoom` | `-1` | ズームの下限。数え方は `zoom` と同じ |
+| `maxZoom` | `23` | ズームの上限。数え方は `zoom` と同じ |
 
 Google Maps の `mapTypeId` / `restriction` / コントロール個別指定（`zoomControl` など）は
 型に存在しないため、TypeScript ではコンパイルエラーになる（削除が必要）。JavaScript から
@@ -110,9 +110,36 @@ Google Maps の `mapTypeId` / `restriction` / コントロール個別指定（`
 
 移行時に見落としやすいのは**既定値**。Google Maps では `center`/`zoom` は実質必須で、
 省略すると地図が出ないので気づける。maps-suite は省略してもエラーにならず、
-`{ lat: 0, lng: 0 }` / `zoom: 0` の全球表示になる。条件分岐で省略しうるコードは、
+`{ lat: 0, lng: 0 }` / `zoom: 1` の全球表示になる。条件分岐で省略しうるコードは、
 移行時に必ず既定値を補う。3D 建物も既定 ON なので、平面表示を前提にした UI では
 `threeDimensional: false` を明示する。
+
+## ズームレベルの数え方
+
+`zoom` / `minZoom` / `maxZoom` / `getZoom()` / `setZoom()` / `moveCamera()` と `<geolonia-map>` の `zoom` 属性は、Google Maps と同じ数え方（ズームレベル 0 の世界全体が 256 px 四方）。Google Maps のコードにある値を、足し引きせずにそのまま移す。`getZoom()` の値と比べている数値（`if (map.getZoom() >= 15)` など）もそのままでよい。
+
+土台の MapLibre GL JS は世界全体を 512 px 四方として数えるので、同じ範囲を表す値が 1 小さい。次の値は MapLibre GL JS の数え方で書く。
+
+- `map.getGeoloniaMap()` が返すインスタンスの `getZoom()` の値。`map.getZoom()` が 15 のとき 14 になる
+- `getGeoloniaMap()` で足すレイヤーの `minzoom` / `maxzoom` と、式の `["zoom"]`
+- 自作の style.json の `minzoom` / `maxzoom` と `["zoom"]`
+
+```js
+// Google Maps のズームレベル 15 以上でだけ表示するレイヤー
+map.getGeoloniaMap().addLayer({ id: 'details', type: 'line', source: 'details', minzoom: 14 });
+```
+
+### maps-suite の v2 から上げる場合
+
+v2 は値を変換せずに MapLibre GL JS へ渡していたので、同じ `zoom` でも Google Maps より 1 段拡大された範囲が表示されていた。v3 に上げると、同じ値で表示される範囲が縦横とも 2 倍に広がる。npm で v3 を入れるか、`<script>` の URL を `maps-suite/v2/` から `maps-suite/v3/` に変えるまでは変わらない。コードの状態に合わせて直す。
+
+| v2 のコード | v3 に上げるとき |
+| --- | --- |
+| Google Maps の値をそのまま渡している | 変更しない。Google Maps と同じ範囲になる |
+| v2 の表示に合わせて選び直した値で、いまの見た目を保ちたい | `zoom` / `minZoom` / `maxZoom` / `setZoom()` / `moveCamera()` の値と、`getZoom()` と比べている数値に 1 を足す |
+| Google Maps に合わせるため `zoom - 1` のような補正を入れている | 補正を消す |
+
+`zoom` を省いた地図の見た目は変わらないが、`getZoom()` の値は 0 から 1 に変わる。`getGeoloniaMap()` に渡している値とスタイルの中の値は、MapLibre GL JS の数え方のままなので変更しない。
 
 ## カメラ操作
 
@@ -188,6 +215,7 @@ new geolonia.maps.Marker({ position: results[0].geometry.location, map });
 - `geometry.location_type` は、住居表示住所か地番の位置まで特定できたときが `ROOFTOP`、
   町字・市区町村・都道府県の代表点のときが `APPROXIMATE`。入力より粗い位置しか得られなかった
   場合、建物名などが残った場合、都道府県を省いた市区町村名に同じ名前の別の市区町村がある場合（`中央区`、`府中市` など）は `partial_match: true` になる。
+  同じ名前の市区町村があるかどうかは住所データ API から取得する一覧で調べるので、一覧を取得できなかったときは、同じ名前の別の市区町村があってもそれを理由に `true` にはならない。
 - 住所を特定できないと `code` が `ZERO_RESULTS` の `MapsRequestError` で reject される。
   reject させずに空の `results` を受け取りたいときは `fulfillOnZeroResults: true` を渡す。
   住所データの取得に失敗したときは `code` が `ERROR` になる。ただし取得の失敗をすべて検出できる
@@ -216,7 +244,7 @@ new geolonia.maps.Marker({ position: results[0].geometry.location, map });
 `removeMarker(s)` / `clearMarkers()` はほぼ同じ形。ただし、マーカーの表示/非表示の再計算は
 地図の `idle`/`moveend` イベントで行われるため、`addMarkers()` を呼んだ直後ではなく
 次の `idle` を待つ必要がある（テストで「マーカーがまだクラスタ化されていない」ように
-見える場合はこれが原因）。
+見える場合はこれが原因）。クラスタをクリックすると、クラスタがほどけるズームまで拡大する。
 
 ## 座標の形式
 
@@ -234,7 +262,7 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 
 ## script タグで読み込んでいる場合
 
-`<script src="https://maps.googleapis.com/maps/api/js?key=...">` で読み込んでいるページは、CDN の `maps-suite/v2` に置き換える。npm 版と同じクラスが、グローバル変数 `GeoloniaMapsSuite` の `geolonia.maps.*` から使える。
+`<script src="https://maps.googleapis.com/maps/api/js?key=...">` で読み込んでいるページは、CDN の `maps-suite/v3` に置き換える。npm 版と同じクラスが、グローバル変数 `GeoloniaMapsSuite` の `geolonia.maps.*` から使える。
 
 ```html
 <!-- Before（Google Maps） -->
@@ -250,7 +278,7 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 
 <!-- After（maps-suite の CDN） -->
 <div id="map" style="height: 400px"></div>
-<script src="https://cdn.geolonia.com/maps-suite/v2/maps-suite.js?key=YOUR-API-KEY"></script>
+<script src="https://cdn.geolonia.com/maps-suite/v3/maps-suite.js?key=YOUR-API-KEY"></script>
 <script>
   const { geolonia } = GeoloniaMapsSuite;
   const position = { lat: 35.681236, lng: 139.767125 };
@@ -264,4 +292,4 @@ Google Maps と同じ書き方で動く（`MVCObject.addListener` がベース�
 - `callback=initMap` の仕組みは無い。`<script>` に `async` / `defer` / `type="module"` を付けずに読み込み、後に続く `<script>` で地図を作る。`async` / `defer` を残すと、後に続くインラインの `<script>` が動く時点で `GeoloniaMapsSuite` がまだ無いことがある。`type="module"` を付けると `GeoloniaMapsSuite` がグローバル変数にならず、URL の `key` も読まれない。
 - MapLibre の CSS と worker は同梱されているので、`<link>` も `setWorkerUrl()` も要らない。worker は Blob URL から動くので、Content-Security-Policy を設定しているページでは `worker-src blob:` を許可する。
 - `google.maps.X` は `geolonia.maps.X` に置き換える。クラスとメソッドの違いは、このページのほかの節と [`known-gaps.md`](known-gaps.md) がそのまま当てはまる。
-- この節の動作は、記述の時点で `cdn.geolonia.com/maps-suite/v2/maps-suite.js` が配信していたものを、`localhost` で `YOUR-API-KEY` を使って確かめた。
+- この節の動作は、記述の時点で `cdn.geolonia.com/maps-suite/v3/maps-suite.js` が配信していたものを、`localhost` で `YOUR-API-KEY` を使って確かめた。
